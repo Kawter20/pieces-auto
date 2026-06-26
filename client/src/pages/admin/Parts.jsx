@@ -52,7 +52,7 @@ const AdminParts = () => {
       files.forEach((file) => formData.append("images", file));
 
       const token = localStorage.getItem("token");
-      const res = await fetch("/api/upload", {
+      const res = await fetch("https://pieces-auto-2.onrender.com/api/upload", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,

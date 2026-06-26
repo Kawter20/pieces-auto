@@ -81,7 +81,7 @@ const Cart = () => {
   const fetchCart = async () => {
     if (!token) { navigate("/login"); return; }
     try {
-      const res  = await fetch("/api/cart", { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch("https://pieces-auto-2.onrender.com/api/cart", { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
       setCart(data.cart);
       setTotal(data.total || 0);
@@ -92,7 +92,7 @@ const Cart = () => {
   useEffect(() => { fetchCart(); }, []); // eslint-disable-line
 
   const updateQty = async (partId, quantity) => {
-    await fetch("/api/cart", {
+    await fetch("https://pieces-auto-2.onrender.com/api/cart", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ partId, quantity }),
@@ -101,7 +101,7 @@ const Cart = () => {
   };
 
   const removeItem = async (partId) => {
-    await fetch(`/api/cart/${partId}`, {
+    await fetch(`https://pieces-auto-2.onrender.com/api/cart/${partId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });

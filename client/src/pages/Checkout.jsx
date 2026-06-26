@@ -62,7 +62,7 @@ const Checkout = () => {
 
   useEffect(() => {
     if (!token) { navigate("/login"); return; }
-    fetch("/api/cart", { headers: { Authorization: `Bearer ${token}` } })
+    fetch("https://pieces-auto-2.onrender.com/api/cart", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => {
         if (!d.cart?.items?.length) { navigate("/cart"); return; }
@@ -93,7 +93,7 @@ const Checkout = () => {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/orders", {
+      const res = await fetch("https://pieces-auto-2.onrender.com/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({

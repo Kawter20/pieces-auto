@@ -99,7 +99,7 @@ const Home = () => {
   const [partsLoading,    setPartsLoading]    = useState(true);
 
   useEffect(() => {
-    fetch("/api/brands")
+    fetch("https://pieces-auto-2.onrender.com/api/brands")
       .then((r) => r.json())
       .then((d) => setBrands(d.brands || []))
       .catch(() => {})
@@ -107,7 +107,7 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    fetch("/api/parts?limit=4&sort=createdAt&order=desc")
+    fetch("https://pieces-auto-2.onrender.com/api/parts?limit=4&sort=createdAt&order=desc")
       .then((r) => r.json())
       .then((d) => setFeaturedParts(d.parts || []))
       .catch(() => {})
