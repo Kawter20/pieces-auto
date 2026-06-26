@@ -23,20 +23,19 @@ const PORT = process.env.PORT || 5000;
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5173",
-  "https://pieces-auto-1.onrender.com", // Remplace par l'URL de ton frontend si elle est différente
+  "https://pieces-auto-1.onrender.com",
 ];
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Autorise les requêtes sans origine (Postman, tests, etc.)
+    origin: function (origin, callback) {
       if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Origine non autorisée par CORS"));
+        return callback(null, true);
       }
+
+      return callback(new Error("Non autorisé par CORS"));
     },
     credentials: true,
   })
