@@ -23,7 +23,7 @@ const PORT = process.env.PORT || 5000;
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5173",
-  "https://pieces-auto.onrender.com", // Remplace par l'URL de ton frontend si elle est différente
+  "https://pieces-auto-1.onrender.com", // Remplace par l'URL de ton frontend si elle est différente
 ];
 
 app.use(
