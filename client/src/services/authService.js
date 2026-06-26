@@ -1,8 +1,10 @@
+import { apiUrl } from "./apiBase";
+
 const BASE = "/api/auth";
 
 // ── login ─────────────────────────────────────────────────────────────────────
 export const login = async ({ email, password }) => {
-  const res = await fetch(`${BASE}/login`, {
+  const res = await fetch(apiUrl(`${BASE}/login`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -14,7 +16,7 @@ export const login = async ({ email, password }) => {
 
 // ── register ──────────────────────────────────────────────────────────────────
 export const register = async ({ firstName, lastName, email, phone, password }) => {
-  const res = await fetch(`${BASE}/register`, {
+  const res = await fetch(apiUrl(`${BASE}/register`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ firstName, lastName, email, phone, password }),
@@ -34,7 +36,7 @@ export const logout = () => {
 export const getMe = async () => {
   const token = localStorage.getItem("token");
   if (!token) return null;
-  const res = await fetch(`${BASE}/me`, {
+  const res = await fetch(apiUrl(`${BASE}/me`), {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) return null;
