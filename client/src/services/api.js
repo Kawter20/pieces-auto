@@ -1,5 +1,5 @@
 // Base URL : variable d'env en prod, proxy Vite en dev
-const BASE_URL = import.meta.env.VITE_API_URL || "/api";
+const BASE_URL = "https://pieces-auto.onrender.com/api";
 
 console.log("BASE_URL =", BASE_URL);
 
