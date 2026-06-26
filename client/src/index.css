@@ -1,0 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+
+/* ── Thème sombre (par défaut) ───────────────────────────────────────────── */
+@theme {
+  --color-bg:          #15171A;
+  --color-surface:     #1E2126;
+  --color-border:      #2A2D33;
+  --color-accent:      #FF5A2E;
+  --color-accent-hover:#FF7A52;
+  --color-accent-2:    #5BA8FF;
+  --color-text:        #F0F0F0;
+  --color-muted:       #8A8F98;
+
+  --font-display: "Oswald", sans-serif;
+  --font-body:    "Inter", sans-serif;
+  --font-mono:    "JetBrains Mono", monospace;
+}
+
+/* ── Thème clair — mêmes tokens, couleurs inversées, accent conservé ──────── */
+html.light {
+  --color-bg:          #FAFAF9;
+  --color-surface:     #FFFFFF;
+  --color-border:      #E2E1DE;
+  --color-accent:      #FF5A2E;
+  --color-accent-hover:#E64A20;
+  --color-accent-2:    #2D6FB8;
+  --color-text:        #15171A;
+  --color-muted:       #6B6F76;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
