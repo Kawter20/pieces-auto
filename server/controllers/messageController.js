@@ -1,7 +1,7 @@
+import mongoose from "mongoose";
 import { Message, User, Order } from "../models/index.js";
 
 // ─── POST /api/messages ───────────────────────────────────────────────────────
-// Utilisateur connecté — envoie un message à l'admin
 export const sendMessage = async (req, res) => {
   try {
     const { content, relatedOrder } = req.body;
@@ -10,13 +10,9 @@ export const sendMessage = async (req, res) => {
       return res.status(400).json({ message: "Le contenu du message est requis." });
     }
 
-    // Vérification de la commande liée si fournie
     if (relatedOrder) {
       const order = await Order.findById(relatedOrder);
-      if (!order) {
-        return res.status(404).json({ message: "Commande introuvable." });
-      }
-      // Un client ne peut lier qu'une de ses propres commandes
+      if (!order) return res.status(404).json({ message: "Commande introuvable." });
       if (
         req.user.role !== "admin" &&
         order.user.toString() !== req.user.id.toString()
@@ -25,12 +21,11 @@ export const sendMessage = async (req, res) => {
       }
     }
 
-    // Récupération de l'admin comme destinataire
     const admin = await User.findOne({ role: "admin" }).select("_id");
 
     const message = await Message.create({
       sender:       req.user.id,
-      recipient:    admin?._id ?? null, // null si aucun admin trouvé
+      recipient:    admin?._id ?? null,
       relatedOrder: relatedOrder || null,
       content:      content.trim(),
     });
@@ -49,7 +44,6 @@ export const sendMessage = async (req, res) => {
 };
 
 // ─── GET /api/messages ────────────────────────────────────────────────────────
-// Utilisateur connecté — récupère sa conversation (envoyés + reçus), triée par date
 export const getMyMessages = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -60,9 +54,8 @@ export const getMyMessages = async (req, res) => {
       .populate("sender",       "firstName lastName email role")
       .populate("recipient",    "firstName lastName email role")
       .populate("relatedOrder", "status total createdAt")
-      .sort({ createdAt: 1 }); // Ordre chronologique (fil de conversation)
+      .sort({ createdAt: 1 });
 
-    // Marquer les messages reçus comme lus automatiquement
     await Message.updateMany(
       { recipient: userId, read: false },
       { $set: { read: true } }
@@ -76,55 +69,64 @@ export const getMyMessages = async (req, res) => {
 };
 
 // ─── GET /api/admin/messages ──────────────────────────────────────────────────
-// Admin — liste tous les messages groupés par client, avec compteur non-lus
+// CORRECTION : on groupe toujours par le CLIENT (non-admin), pas par le sender
 export const getAllMessages = async (req, res) => {
   try {
-    // Agrégation : un document par client avec son dernier message + non-lus
+    // Récupérer l'ID de l'admin connecté pour l'exclure du groupement
+    const adminId = new mongoose.Types.ObjectId(req.user.id);
+
     const conversations = await Message.aggregate([
-      // Exclure les messages envoyés par l'admin vers des clients
-      // On veut les "fils" initiés par des clients
+      // Prendre tous les messages où l'admin est impliqué (sender ou recipient)
       {
-        $match: { recipient: { $ne: null } },
+        $match: {
+          $or: [
+            { sender: adminId },
+            { recipient: adminId },
+          ],
+        },
       },
+      { $sort: { createdAt: -1 } },
+      // Identifier l'ID du CLIENT dans chaque message
+      // Le client = celui qui n'est pas l'admin
       {
-        $sort: { createdAt: -1 },
-      },
-      // Grouper par client (sender ou recipient selon le sens)
-      {
-        $group: {
-          _id: {
+        $addFields: {
+          clientId: {
             $cond: {
-              if: { $eq: ["$sender", null] },
-              then: "$recipient",
-              else: {
-                // Le client est toujours celui qui n'est pas l'admin
-                // On identifie via le champ "role" au lookup après
-                $cond: {
-                  if: { $gt: ["$sender", null] },
-                  then: "$sender",
-                  else: "$recipient",
-                },
-              },
-            },
-          },
-          lastMessage:  { $first: "$$ROOT" },
-          totalMessages:{ $sum: 1 },
-          unreadCount:  {
-            $sum: {
-              $cond: [{ $eq: ["$read", false] }, 1, 0],
+              if: { $eq: ["$sender", adminId] },
+              then: "$recipient",   // admin a envoyé → le client est le recipient
+              else: "$sender",      // client a envoyé → le client est le sender
             },
           },
         },
       },
+      // Grouper par clientId
+      {
+        $group: {
+          _id:           "$clientId",
+          lastMessage:   { $first: "$$ROOT" },
+          totalMessages: { $sum: 1 },
+          unreadCount: {
+            $sum: {
+              $cond: [
+                { $and: [{ $eq: ["$read", false] }, { $eq: ["$recipient", adminId] }] },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+      // Exclure les conversations sans client identifié
+      { $match: { _id: { $ne: null } } },
       { $sort: { "lastMessage.createdAt": -1 } },
     ]);
 
-    // Populate des références après l'agrégation
+    // Populate après agrégation
     await Message.populate(conversations, [
-      { path: "_id",                        model: "User",    select: "firstName lastName email phone" },
-      { path: "lastMessage.sender",         model: "User",    select: "firstName lastName email role" },
-      { path: "lastMessage.recipient",      model: "User",    select: "firstName lastName email role" },
-      { path: "lastMessage.relatedOrder",   model: "Order",   select: "status total createdAt" },
+      { path: "_id",                      model: "User",  select: "firstName lastName email phone" },
+      { path: "lastMessage.sender",       model: "User",  select: "firstName lastName email role" },
+      { path: "lastMessage.recipient",    model: "User",  select: "firstName lastName email role" },
+      { path: "lastMessage.relatedOrder", model: "Order", select: "status total createdAt" },
     ]);
 
     return res.status(200).json({ conversations });
@@ -135,15 +137,12 @@ export const getAllMessages = async (req, res) => {
 };
 
 // ─── GET /api/admin/messages/:userId ─────────────────────────────────────────
-// Admin — récupère la conversation complète avec un client spécifique
 export const getConversationWithUser = async (req, res) => {
   try {
     const { userId } = req.params;
 
     const client = await User.findById(userId).select("firstName lastName email phone");
-    if (!client) {
-      return res.status(404).json({ message: "Utilisateur introuvable." });
-    }
+    if (!client) return res.status(404).json({ message: "Utilisateur introuvable." });
 
     const messages = await Message.find({
       $or: [
@@ -156,7 +155,7 @@ export const getConversationWithUser = async (req, res) => {
       .populate("relatedOrder", "status total createdAt")
       .sort({ createdAt: 1 });
 
-    // Marquer les messages du client comme lus par l'admin
+    // Marquer comme lus les messages du client non lus
     await Message.updateMany(
       { sender: userId, read: false },
       { $set: { read: true } }
@@ -170,7 +169,6 @@ export const getConversationWithUser = async (req, res) => {
 };
 
 // ─── POST /api/admin/messages/:userId/reply ───────────────────────────────────
-// Admin — répond à un client
 export const replyToUser = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -181,15 +179,11 @@ export const replyToUser = async (req, res) => {
     }
 
     const client = await User.findById(userId);
-    if (!client) {
-      return res.status(404).json({ message: "Utilisateur introuvable." });
-    }
+    if (!client) return res.status(404).json({ message: "Utilisateur introuvable." });
 
     if (relatedOrder) {
       const order = await Order.findById(relatedOrder);
-      if (!order) {
-        return res.status(404).json({ message: "Commande introuvable." });
-      }
+      if (!order) return res.status(404).json({ message: "Commande introuvable." });
     }
 
     const reply = await Message.create({
@@ -213,16 +207,11 @@ export const replyToUser = async (req, res) => {
 };
 
 // ─── PATCH /api/messages/:id/read ────────────────────────────────────────────
-// Marque un message comme lu — le destinataire uniquement
 export const markAsRead = async (req, res) => {
   try {
     const msg = await Message.findById(req.params.id);
+    if (!msg) return res.status(404).json({ message: "Message introuvable." });
 
-    if (!msg) {
-      return res.status(404).json({ message: "Message introuvable." });
-    }
-
-    // Seul le destinataire peut marquer comme lu
     if (
       req.user.role !== "admin" &&
       msg.recipient?.toString() !== req.user.id.toString()
@@ -231,7 +220,7 @@ export const markAsRead = async (req, res) => {
     }
 
     if (msg.read) {
-      return res.status(200).json({ message: "Message déjà marqué comme lu.", data: msg });
+      return res.status(200).json({ message: "Déjà lu.", data: msg });
     }
 
     msg.read = true;

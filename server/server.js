@@ -3,16 +3,16 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import cors from "cors";
 
-import authRoutes         from "./routes/authRoutes.js";
-import brandRoutes        from "./routes/brandRoutes.js";
-import vehicleModelRoutes from "./routes/vehicleModelRoutes.js";
-import categoryRoutes     from "./routes/categoryRoutes.js";
-import partRoutes         from "./routes/partRoutes.js";
-import cartRoutes         from "./routes/cartRoutes.js";
-import orderRoutes        from "./routes/orderRoutes.js";
-import messageRoutes      from "./routes/messageRoutes.js";
-import userRoutes         from "./routes/userRoutes.js";
-import uploadRoutes       from "./routes/uploadRoutes.js";
+import authRoutes                            from "./routes/authRoutes.js";
+import brandRoutes                           from "./routes/brandRoutes.js";
+import vehicleModelRoutes                    from "./routes/vehicleModelRoutes.js";
+import categoryRoutes                        from "./routes/categoryRoutes.js";
+import partRoutes                            from "./routes/partRoutes.js";
+import cartRoutes                            from "./routes/cartRoutes.js";
+import orderRoutes                           from "./routes/orderRoutes.js";
+import messageRoutes, { adminMessageRouter } from "./routes/messageRoutes.js";
+import userRoutes                            from "./routes/userRoutes.js";
+import uploadRoutes                          from "./routes/uploadRoutes.js";
 
 dotenv.config();
 
@@ -23,13 +23,12 @@ const PORT = process.env.PORT || 5000;
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5173",
-  "https://pieces-auto-1.onrender.com",  // ← frontend Render
+  "https://pieces-auto-1.onrender.com",
 ];
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Autoriser les requêtes sans origin (Postman, mobile, curl)
       if (!origin) return callback(null, true);
       if (allowedOrigins.includes(origin)) return callback(null, true);
       return callback(new Error("Non autorisé par CORS"));
@@ -53,16 +52,17 @@ app.get("/", (req, res) => {
 });
 
 // ─── Routes API ───────────────────────────────────────────────────────────
-app.use("/api/auth",        authRoutes);
-app.use("/api/brands",      brandRoutes);
-app.use("/api/models",      vehicleModelRoutes);
-app.use("/api/categories",  categoryRoutes);
-app.use("/api/parts",       partRoutes);
-app.use("/api/cart",        cartRoutes);
-app.use("/api/orders",      orderRoutes);
-app.use("/api/messages",    messageRoutes);
-app.use("/api/admin/users", userRoutes);
-app.use("/api/upload",      uploadRoutes);
+app.use("/api/auth",            authRoutes);
+app.use("/api/brands",          brandRoutes);
+app.use("/api/models",          vehicleModelRoutes);
+app.use("/api/categories",      categoryRoutes);
+app.use("/api/parts",           partRoutes);
+app.use("/api/cart",            cartRoutes);
+app.use("/api/orders",          orderRoutes);
+app.use("/api/messages",        messageRoutes);
+app.use("/api/admin/messages",  adminMessageRouter);  // ← CORRECTION : routes admin messages séparées
+app.use("/api/admin/users",     userRoutes);
+app.use("/api/upload",          uploadRoutes);
 
 // ─── Route de santé ───────────────────────────────────────────────────────
 app.get("/api/health", (req, res) => {
