@@ -1,0 +1,5 @@
+User-agent: *
+
+Allow: /
+
+Sitemap: https://pieces-auto-1.onrender.com/sitemap.xml
