@@ -32,7 +32,7 @@ const Dashboard = () => {
       get("/orders/admin/orders?limit=8"),
       get("/parts?limit=1"),
       get("/brands"),
-      get("/messages/admin/messages"),
+      get("/admin/messages"),
     ]).then(([o, p, b, m]) => {
       setOrders(o.orders  || []);
       setParts({ total: o.pagination?.total || 0, partsTotal: p.pagination?.total || 0 });
