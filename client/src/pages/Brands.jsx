@@ -28,11 +28,17 @@ const Brands = () => {
   const [search,  setSearch]  = useState("");
 
   useEffect(() => {
-    api.get("/brands")
-      .then((d) => setBrands(d.brands || []))
-      .catch((e) => setError(e.message || "Impossible de charger les marques."))
-      .finally(() => setLoading(false));
-  }, []);
+  api.get("/brands")
+    .then((d) => {
+      console.log("Brands API :", d);
+      setBrands(d.brands || []);
+    })
+    .catch((e) => {
+      console.log("Erreur API :", e);
+      setError(e.message || "Impossible de charger les marques.");
+    })
+    .finally(() => setLoading(false));
+}, []);
 
   const filtered = brands.filter((b) => b.name.toLowerCase().includes(search.toLowerCase()));
 
