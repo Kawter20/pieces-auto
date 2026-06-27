@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import { BASE_URL } from "../services/api";
 
 // ─── Icône panier avec compteur ───────────────────────────────────────────────
 const CartIcon = () => {
@@ -10,7 +11,7 @@ const CartIcon = () => {
 
   const refresh = () => {
     if (!token) { setCount(0); return; }
-    fetch("/api/cart", { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`${BASE_URL}/cart`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => {
         const total = (d.cart?.items || []).reduce((s, i) => s + (i.quantity || 0), 0);
@@ -47,14 +48,13 @@ const Navbar = () => {
 
   const [searchOpen,  setSearchOpen]  = useState(false);
   const [q,           setQ]           = useState("");
-  const [menuOpen,    setMenuOpen]    = useState(false); // menu mobile
+  const [menuOpen,    setMenuOpen]    = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const inputRef  = useRef(null);
+  const inputRef   = useRef(null);
   const accountRef = useRef(null);
 
   useEffect(() => { if (searchOpen) inputRef.current?.focus(); }, [searchOpen]);
 
-  // Ferme le menu compte au clic extérieur
   useEffect(() => {
     const handler = (e) => {
       if (accountRef.current && !accountRef.current.contains(e.target)) setAccountOpen(false);
@@ -63,7 +63,6 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  // Ferme le menu mobile au changement de route
   useEffect(() => { setMenuOpen(false); }, [navigate]);
 
   const openSearch  = () => setSearchOpen(true);
@@ -84,7 +83,6 @@ const Navbar = () => {
     navigate("/");
   };
 
-  // Liens navigation
   const clientLinks = [
     { to: "/",        label: "Accueil"   },
     { to: "/brands",  label: "Marques"   },
@@ -108,7 +106,6 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 bg-[var(--color-bg)] border-b border-[var(--color-border)]">
 
-      {/* ── Barre principale ────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
 
         {/* Logo */}
@@ -119,7 +116,7 @@ const Navbar = () => {
           </span>
         </Link>
 
-        {/* Nav desktop — client centré, admin à droite */}
+        {/* Nav desktop */}
         {!searchOpen && (
           <nav className={`hidden lg:flex items-center gap-0.5 flex-1 ${isAdmin ? "justify-end" : "justify-center"}`}>
             {links.map(({ to, label }) => (
@@ -136,13 +133,12 @@ const Navbar = () => {
           </nav>
         )}
 
-        {/* Espace flexible quand recherche ouverte */}
         {searchOpen && <div className="flex-1" />}
 
         {/* Actions droite */}
         <div className="flex items-center gap-1 ml-auto lg:ml-0">
 
-          {/* Recherche inline */}
+          {/* Recherche */}
           <form onSubmit={handleSearch} className={`flex items-center transition-all duration-300 ${searchOpen ? "w-48 sm:w-64" : "w-9"}`}>
             {!searchOpen ? (
               <button type="button" onClick={openSearch} aria-label="Rechercher"
@@ -266,7 +262,6 @@ const Navbar = () => {
             ))}
           </nav>
 
-          {/* Bas du menu mobile */}
           <div className="border-t border-[var(--color-border)] px-6 py-4 flex items-center justify-between">
             {isAuthenticated ? (
               <div className="flex flex-col gap-2 w-full">
