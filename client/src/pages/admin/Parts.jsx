@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useApi } from "../../hooks/useApi";
-import { imageUrl } from "../services/api";
+import { BASE_URL, getImageUrl } from "../../services/api";
 
 
 const EMPTY = { reference:"", position:"", name:"", description:"", price:"", stock:"", availability:"en_stock", brand:"", models:[], category:"" };
@@ -54,11 +54,13 @@ const AdminParts = () => {
       files.forEach((file) => formData.append("images", file));
 
       const token = localStorage.getItem("token");
-      const res = await fetch("https://pieces-auto-2.onrender.com/api/upload", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
+      const res = await fetch(`${BASE_URL}/upload`, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: formData,
+});
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
 
@@ -110,11 +112,16 @@ const AdminParts = () => {
         stock:  Number(form.stock),
         images: imageList,
       };
-      const res = editing
-        ? await put(`/parts/${editing}`, payload)
-        : await post("/parts", payload);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
+      await (
+  editing
+    ? put(`/parts/${editing}`, payload)
+    : post("/parts", payload)
+);
+
+setForm(EMPTY);
+setEditing(null);
+setImageList([]);
+loadParts(1);
       setForm(EMPTY); setEditing(null); setImageList([]); loadParts(1);
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
@@ -283,7 +290,7 @@ const AdminParts = () => {
             <div className="flex flex-wrap gap-2 mt-1">
               {imageList.map((src, i) => (
                 <div key={i} className="relative w-16 h-16 group">
-                  <img src={getImageUrl(src)} alt="" className="w-full h-full object-cover border border-[var(--color-border)]" />
+                  <img src={getImageUrl(part.images[0])} alt={part.name} className="w-full h-full object-cover border border-[var(--color-border)]" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}
