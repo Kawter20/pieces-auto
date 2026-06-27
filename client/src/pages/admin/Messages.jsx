@@ -11,13 +11,13 @@ const AdminMessages = () => {
   const [sending,       setSending]       = useState(false);
 
   const loadList = () =>
-    get("/messages/admin/messages")
+    get("/admin/messages")
       .then((d) => setConversations(d.conversations || []))
       .finally(() => setLoading(false));
 
   const loadThread = (userId) => {
     setSelected(userId);
-    get(`/messages/admin/messages/${userId}`)
+    get(`/admin/messages/${userId}`)
       .then((d) => setThread(d.messages || []))
       .catch(() => {});
   };
@@ -29,7 +29,7 @@ const AdminMessages = () => {
     if (!reply.trim() || !selected) return;
     setSending(true);
     try {
-      const res  = await post(`/messages/admin/messages/${selected}/reply`, { content: reply.trim() });
+      const res  = await post(`/admin/messages/${selected}/reply`, { content: reply.trim() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setReply("");

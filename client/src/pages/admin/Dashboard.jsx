@@ -48,8 +48,7 @@ const Dashboard = () => {
     .reduce((s, o) => s + (o.total || 0), 0);
 
   const ADMIN_LINKS = [
-    { to: "/admin/brands",     label: "Marques"    },
-    { to: "/admin/models",     label: "Modèles"    },
+    { to: "/admin/brands",     label: "Marques & Modèles" },
     { to: "/admin/categories", label: "Catégories" },
     { to: "/admin/parts",      label: "Pièces"     },
     { to: "/admin/orders",     label: "Commandes"  },

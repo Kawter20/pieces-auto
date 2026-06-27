@@ -63,7 +63,7 @@ const FeaturedPartCard = ({ part }) => {
       className="group bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-accent)] flex flex-col transition-all duration-200 overflow-hidden hover:-translate-y-0.5">
       <div className="aspect-[4/3] bg-[var(--color-bg)] overflow-hidden relative">
         {part.images?.[0] ? (
-          <img src={imageUrl(part.images[0])} alt={part.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img src={getImageUrl(part.images[0])} alt={part.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-[var(--color-border)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
