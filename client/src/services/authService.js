@@ -1,6 +1,6 @@
 import { apiUrl } from "./apiBase";
 
-const BASE = "/api/auth";
+const BASE = "/auth";
 
 // ── login ─────────────────────────────────────────────────────────────────────
 export const login = async ({ email, password }) => {

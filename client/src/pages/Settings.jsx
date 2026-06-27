@@ -45,7 +45,7 @@ const Settings = () => {
     e.preventDefault();
     setProfileError(""); setProfileMsg(""); setProfileSaving(true);
     try {
-      const res = await patch("/api/auth/me", {
+      const res = await patch("/auth/me", {
         firstName: profile.firstName,
         lastName:  profile.lastName,
         phone:     profile.phone,

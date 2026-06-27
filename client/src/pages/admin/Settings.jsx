@@ -42,7 +42,7 @@ const AdminSettings = () => {
     e.preventDefault();
     setProfileError(""); setProfileMsg(""); setProfileSaving(true);
     try {
-      const res = await patch("/api/auth/me", profile);
+      const res = await patch("/auth/me", profile);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       saveSession({ token, user: data.user });
