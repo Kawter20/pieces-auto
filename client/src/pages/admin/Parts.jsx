@@ -281,7 +281,7 @@ const AdminParts = () => {
             <div className="flex flex-wrap gap-2 mt-1">
               {imageList.map((src, i) => (
                 <div key={i} className="relative w-16 h-16 group">
-                  <img src={src} alt="" className="w-full h-full object-cover border border-[var(--color-border)]" />
+                  <img src={getImageUrl(src)}alt="" className="w-full h-full object-cover border border-[var(--color-border)]" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}
