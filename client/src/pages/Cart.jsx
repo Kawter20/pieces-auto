@@ -79,31 +79,47 @@ const Cart = () => {
   const [total,   setTotal]   = useState(0);
   const [loading, setLoading] = useState(true);
 
-  const fetchCart = async () => {
-    if (!token) { navigate("/login"); return; }
-    try {
-      const data = await api.getAuth("/cart");setCart(data.cart);setTotal(data.total || 0);
-      const data = await res.json();
-      setCart(data.cart);
-      setTotal(data.total || 0);
-    } catch {}
-    finally { setLoading(false); }
-  };
+const fetchCart = async () => {
+  if (!token) {
+    navigate("/login");
+    return;
+  }
+
+  try {
+    const data = await api.getAuth("/cart");
+
+    setCart(data.cart);
+    setTotal(data.total || 0);
+  } catch (err) {
+    console.error("Erreur lors du chargement du panier :", err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => { fetchCart(); }, []); // eslint-disable-line
 
-  const updateQty = async (partId, quantity) => {
+const updateQty = async (partId, quantity) => {
+  try {
     await api.post("/cart", {
-  partId,
-  quantity,
-});
+      partId,
+      quantity,
+    });
+
     await fetchCart();
-  };
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   const removeItem = async (partId) => {
+  try {
     await api.delete(`/cart/${partId}`);
     await fetchCart();
-  };
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   const items = cart?.items || [];
   const subtotal    = total;
