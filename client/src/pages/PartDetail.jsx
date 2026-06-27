@@ -23,7 +23,7 @@ const PartDetail = () => {
   const [msg,      setMsg]      = useState({ text: "", ok: true });
 
   useEffect(() => {
-    fetch(`/api/parts/${id}`)
+    fetch(`/parts/${id}`)
       .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then((d) => setPart(d.part))
       .catch(() => navigate("/parts"))
