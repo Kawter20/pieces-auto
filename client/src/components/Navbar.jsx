@@ -10,7 +10,7 @@ const CartIcon = () => {
 
   const refresh = () => {
     if (!token) { setCount(0); return; }
-    fetch("/api/cart", { headers: { Authorization: `Bearer ${token}` } })
+    fetch("/cart", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => {
         const total = (d.cart?.items || []).reduce((s, i) => s + (i.quantity || 0), 0);
