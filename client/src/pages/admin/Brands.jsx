@@ -36,7 +36,7 @@ const AdminBrands = () => {
   // ── Chargement modèles quand une marque est sélectionnée ──────────────────
   const loadModels = (brandId) => {
     setModelLoading(true);
-    get(`/api/brands/${brandId}/models`)
+    get(`/brands/${brandId}/models`)
       .then((d) => setModels(d.models || []))
       .catch(() => setModels([]))
       .finally(() => setModelLoading(false));
