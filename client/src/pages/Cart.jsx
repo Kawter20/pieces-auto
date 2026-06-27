@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { api} from "../services/api";
-import { getImageUrl } from "../services/api";
+import { api, getImageUrl } from "../services/api";
 
 const SHIPPING_FEE = 500; // DZD — même valeur que le serveur
 
@@ -26,7 +25,7 @@ const CartItem = ({ item, onQtyChange, onRemove }) => {
       {/* Image */}
       <Link to={`/parts/${part._id}`} className="shrink-0 w-20 h-20 bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden">
         {part.images?.[0]
-          ? <img src={imageUrl(part.images[0])} alt={part.name} className="w-full h-full object-cover" />
+          ? <img src={getImageUrl(part.images[0])} alt={part.name} className="w-full h-full object-cover" />
           : <div className="w-full h-full flex items-center justify-center">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7 text-[var(--color-border)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5M4.5 3h15A1.5 1.5 0 0121 4.5v15a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 19.5v-15A1.5 1.5 0 014.5 3z" />
@@ -83,7 +82,7 @@ const Cart = () => {
   const fetchCart = async () => {
     if (!token) { navigate("/login"); return; }
     try {
-      const res = await fetch("https://pieces-auto-2.onrender.com/api/cart", { headers: { Authorization: `Bearer ${token}` } });
+      const data = await api.getAuth("/cart");setCart(data.cart);setTotal(data.total || 0);
       const data = await res.json();
       setCart(data.cart);
       setTotal(data.total || 0);
@@ -94,19 +93,15 @@ const Cart = () => {
   useEffect(() => { fetchCart(); }, []); // eslint-disable-line
 
   const updateQty = async (partId, quantity) => {
-    await fetch("https://pieces-auto-2.onrender.com/api/cart", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ partId, quantity }),
-    });
+    await api.post("/cart", {
+  partId,
+  quantity,
+});
     await fetchCart();
   };
 
   const removeItem = async (partId) => {
-    await fetch(`https://pieces-auto-2.onrender.com/api/cart/${partId}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await api.delete(`/cart/${partId}`);
     await fetchCart();
   };
 
