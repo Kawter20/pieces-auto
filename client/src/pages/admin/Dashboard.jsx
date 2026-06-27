@@ -19,7 +19,7 @@ const StatCard = ({ label, value, sub, accent = "var(--color-accent)" }) => (
 );
 
 const Dashboard = () => {
-  const { getAuth } = useApi();
+  const { get } = useApi();
 
   const [orders,  setOrders]  = useState([]);
   const [parts,   setParts]   = useState({ total: 0 });
