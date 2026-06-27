@@ -6,7 +6,7 @@ export const BASE_URL =
 export const SERVER_URL = BASE_URL.replace("/api", "");
 
 // Construit l'URL complète d'une image
-export const imageUrl = (path) => {
+export const getImageUrl = (path) => {
   if (!path) return "";
   if (path.startsWith("http")) return path;
   return `${SERVER_URL}${path}`;
