@@ -40,7 +40,7 @@ const Account = () => {
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    get("/api/orders")
+    get("/orders")
       .then((d) => setOrders(d.orders || []))
       .catch(() => {})
       .finally(() => setLoadingOrders(false));
@@ -48,7 +48,7 @@ const Account = () => {
 
   // Charger les messages quand l'onglet "message" est actif
   const loadMessages = () => {
-    get("/api/messages")
+    get("/messages")
       .then((d) => setMessages(d.messages || []))
       .catch(() => {});
   };
@@ -71,7 +71,7 @@ const Account = () => {
     if (!msgContent.trim()) return;
     setMsgSending(true);
     try {
-      const res  = await post("/api/messages", { content: msgContent.trim() });
+      const res  = await post("/messages", { content: msgContent.trim() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setMsgContent("");

@@ -87,7 +87,7 @@ const Settings = () => {
 
     setPwdSaving(true);
     try {
-      const res = await patch("/api/auth/password", {
+      const res = await patch("/auth/password", {
         currentPassword: pwd.current,
         newPassword:     pwd.next,
       });

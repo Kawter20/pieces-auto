@@ -11,7 +11,7 @@ const AdminMessages = () => {
   const [sending,       setSending]       = useState(false);
 
   const loadList = () =>
-    get("/api/messages/admin/messages")
+    get("/messages/admin/messages")
       .then((d) => setConversations(d.conversations || []))
       .finally(() => setLoading(false));
 

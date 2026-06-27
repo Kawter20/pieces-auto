@@ -12,7 +12,7 @@ const AdminCategories = () => {
   const [saving,  setSaving]  = useState(false);
   const [error,   setError]   = useState("");
 
-  const load = () => get("/api/categories/flat")
+  const load = () => get("/categories/flat")
     .then((d) => setCats(d.categories || []))
     .finally(() => setLoading(false));
 
@@ -28,7 +28,7 @@ const AdminCategories = () => {
       };
       const res  = editing
         ? await put(`/api/categories/${editing}`, payload)
-        : await post("/api/categories", payload);
+        : await post("/categories", payload);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setForm(EMPTY); setEditing(null); load();

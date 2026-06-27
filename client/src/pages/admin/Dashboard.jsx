@@ -29,10 +29,10 @@ const Dashboard = () => {
 
   useEffect(() => {
     Promise.all([
-      get("/api/orders/admin/orders?limit=8"),
-      get("/api/parts?limit=1"),
-      get("/api/brands"),
-      get("/api/messages/admin/messages"),
+      get("/orders/admin/orders?limit=8"),
+      get("/parts?limit=1"),
+      get("/brands"),
+      get("/messages/admin/messages"),
     ]).then(([o, p, b, m]) => {
       setOrders(o.orders  || []);
       setParts({ total: o.pagination?.total || 0, partsTotal: p.pagination?.total || 0 });

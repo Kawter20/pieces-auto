@@ -18,7 +18,7 @@ const Contact = () => {
   // ── Charger la conversation au montage ──────────────────────────
   const loadMessages = () => {
     if (!isAuthenticated) return;
-    get("/api/messages")
+    get("/messages")
       .then((d) => setMessages(d.messages || []))
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -53,7 +53,7 @@ const Contact = () => {
 
     setMsgSending(true);
     try {
-      const res  = await post("/api/messages", { content: msgContent.trim() });
+      const res  = await post("/messages", { content: msgContent.trim() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setMsgContent("");

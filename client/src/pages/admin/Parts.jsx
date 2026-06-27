@@ -74,7 +74,7 @@ const AdminParts = () => {
   };
 
   const loadMeta = async () => {
-    const [b, c] = await Promise.all([get("/api/brands"), get("/api/categories/flat")]);
+    const [b, c] = await Promise.all([get("/brands"), get("/categories/flat")]);
     setBrands(b.brands || []);
     setCats(c.categories || []);
   };
@@ -110,7 +110,7 @@ const AdminParts = () => {
       };
       const res = editing
         ? await put(`/api/parts/${editing}`, payload)
-        : await post("/api/parts", payload);
+        : await post("/parts", payload);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setForm(EMPTY); setEditing(null); setImageList([]); loadParts(1);

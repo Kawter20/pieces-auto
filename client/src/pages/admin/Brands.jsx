@@ -26,7 +26,7 @@ const AdminBrands = () => {
   // ── Chargement marques ────────────────────────────────────────────────────
   const loadBrands = () => {
     setBrandLoading(true);
-    get("/api/brands")
+    get("/brands")
       .then((d) => setBrands(d.brands || []))
       .finally(() => setBrandLoading(false));
   };
@@ -58,7 +58,7 @@ const AdminBrands = () => {
     try {
       const res  = editingBrand
         ? await put(`/api/brands/${editingBrand}`, brandForm)
-        : await post("/api/brands", brandForm);
+        : await post("/brands", brandForm);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setBrandForm({ name: "" });
@@ -97,7 +97,7 @@ const AdminBrands = () => {
       };
       const res  = editingModel
         ? await put(`/api/models/${editingModel}`, payload)
-        : await post("/api/models", payload);
+        : await post("/models", payload);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setModelForm({ name: "", yearStart: "" });
