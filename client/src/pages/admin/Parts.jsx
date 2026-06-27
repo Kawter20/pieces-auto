@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { useApi } from "../../hooks/useApi";
+import { imageUrl } from "../services/api";
+
 
 const EMPTY = { reference:"", position:"", name:"", description:"", price:"", stock:"", availability:"en_stock", brand:"", models:[], category:"" };
 const AVAIL_OPTIONS = [
@@ -281,7 +283,7 @@ const AdminParts = () => {
             <div className="flex flex-wrap gap-2 mt-1">
               {imageList.map((src, i) => (
                 <div key={i} className="relative w-16 h-16 group">
-                  <img src={getImageUrl(src)}alt="" className="w-full h-full object-cover border border-[var(--color-border)]" />
+                  <img src={getImageUrl(src)} alt="" className="w-full h-full object-cover border border-[var(--color-border)]" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}

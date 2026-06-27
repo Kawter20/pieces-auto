@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
+import { imageUrl } from "../services/api";
 
 // ─── Même carte produit que Parts.jsx ────────────────────────────────────────
 const AVAILABILITY_LABELS = {
@@ -29,7 +30,7 @@ const PartCard = ({ part, onAddToCart }) => {
       {/* Image */}
       <div className="aspect-[4/3] bg-[var(--color-bg)] overflow-hidden relative">
         {part.images?.[0] ? (
-          <img src={part.images[0]} alt={part.name}
+          <img src={imageUrl(part.images[0])} alt={part.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

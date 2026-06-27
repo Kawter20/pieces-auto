@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
+import { imageUrl } from "../services/api";
+
 
 const AVAILABILITY_LABELS = {
   en_stock:     { label: "En stock",     color: "text-emerald-400" },
