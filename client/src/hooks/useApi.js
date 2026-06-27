@@ -1,8 +1,8 @@
 import { useAuth } from "../context/AuthContext";
 
 // En dev (VITE_API_URL vide) : on garde les chemins relatifs, gérés par le proxy Vite.
-// En prod (VITE_API_URL définie) : on préfixe chaque appel avec l'URL complète du backend.
-const API_BASE = import.meta.env.VITE_API_URL || "";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const resolveUrl = (url) => `${API_BASE}${url}`;
 
