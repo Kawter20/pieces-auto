@@ -12,14 +12,14 @@ import adminMiddleware from "../middleware/adminMiddleware.js";
 
 const router = Router();
 
-// ── Routes client (connecté) ──────────────────────────────────────────────────
-router.post("/",           authMiddleware, sendMessage);
-router.get( "/",           authMiddleware, getMyMessages);
-router.patch("/:id/read",  authMiddleware, markAsRead);
+// ── Routes admin (AVANT /:id/read) ───────────────────────────────────────────
+router.get( "/admin/messages",               authMiddleware, adminMiddleware, getAllMessages);
+router.get( "/admin/messages/:userId",       authMiddleware, adminMiddleware, getConversationWithUser);
+router.post("/admin/messages/:userId/reply", authMiddleware, adminMiddleware, replyToUser);
 
-// ── Routes admin ──────────────────────────────────────────────────────────────
-router.get( "/admin/messages",                 authMiddleware, adminMiddleware, getAllMessages);
-router.get( "/admin/messages/:userId",         authMiddleware, adminMiddleware, getConversationWithUser);
-router.post("/admin/messages/:userId/reply",   authMiddleware, adminMiddleware, replyToUser);
+// ── Routes client (connecté) ──────────────────────────────────────────────────
+router.post("/",          authMiddleware, sendMessage);
+router.get( "/",          authMiddleware, getMyMessages);
+router.patch("/:id/read", authMiddleware, markAsRead);
 
 export default router;
