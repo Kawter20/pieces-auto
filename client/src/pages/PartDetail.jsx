@@ -3,7 +3,6 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api, getImageUrl } from "../services/api";
 
-
 const AVAILABILITY = {
   en_stock:     { label: "En stock",     color: "text-emerald-400", dot: "bg-emerald-400" },
   rupture:      { label: "Rupture",      color: "text-[var(--color-accent)]",  dot: "bg-[var(--color-accent)]"  },
@@ -11,20 +10,19 @@ const AVAILABILITY = {
 };
 
 const PartDetail = () => {
-  const { id }       = useParams();
-  const navigate     = useNavigate();
-  const { token }    = useAuth();
+  const { id }                  = useParams();
+  const navigate                = useNavigate();
+  const { token, isAuthenticated } = useAuth();
 
-  const [part,     setPart]     = useState(null);
-  const [loading,  setLoading]  = useState(true);
-  const [imgIdx,   setImgIdx]   = useState(0);
-  const [qty,      setQty]      = useState(1);
-  const [adding,   setAdding]   = useState(false);
-  const [msg,      setMsg]      = useState({ text: "", ok: true });
+  const [part,    setPart]    = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [imgIdx,  setImgIdx]  = useState(0);
+  const [qty,     setQty]     = useState(1);
+  const [adding,  setAdding]  = useState(false);
+  const [msg,     setMsg]     = useState({ text: "", ok: true });
 
   useEffect(() => {
-    fetch(`/parts/${id}`)
-      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+    api.get(`/parts/${id}`)
       .then((d) => setPart(d.part))
       .catch(() => navigate("/parts"))
       .finally(() => setLoading(false));
@@ -33,16 +31,10 @@ const PartDetail = () => {
   const avail = part ? (AVAILABILITY[part.availability] || AVAILABILITY.en_stock) : null;
 
   const handleAddToCart = async () => {
-    if (!token) { navigate("/login"); return; }
+    if (!isAuthenticated) { navigate("/login"); return; }
     setAdding(true);
     try {
-      const res = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ partId: id, quantity: qty }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
+      await api.post("/cart", { partId: id, quantity: qty });
       window.dispatchEvent(new Event("cart-updated"));
       setMsg({ text: "Ajouté au panier ✓", ok: true });
     } catch (err) {
@@ -59,7 +51,7 @@ const PartDetail = () => {
         <div className="aspect-square bg-[var(--color-surface)] animate-pulse" />
         <div className="flex flex-col gap-4">
           {[80, 40, 60, 100, 40].map((w, i) => (
-            <div key={i} className={`h-5 bg-[var(--color-surface)] animate-pulse`} style={{ width: `${w}%` }} />
+            <div key={i} className="h-5 bg-[var(--color-surface)] animate-pulse" style={{ width: `${w}%` }} />
           ))}
         </div>
       </div>
@@ -87,7 +79,6 @@ const PartDetail = () => {
 
           {/* ── Galerie ────────────────────────────────────────────── */}
           <div className="flex flex-col gap-3">
-            {/* Image principale */}
             <div className="aspect-square bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden flex items-center justify-center">
               {images[imgIdx] ? (
                 <img src={getImageUrl(images[imgIdx])} alt={part.name} className="w-full h-full object-cover" />
@@ -97,14 +88,13 @@ const PartDetail = () => {
                 </svg>
               )}
             </div>
-            {/* Miniatures */}
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {images.map((src, i) => (
                   <button key={i} onClick={() => setImgIdx(i)}
                     className={`shrink-0 w-16 h-16 border overflow-hidden transition-colors ${imgIdx === i ? "border-[var(--color-accent)]" : "border-[var(--color-border)] hover:border-[var(--color-muted)]"}`}>
                     {src
-                      ? <img src={src} alt="" className="w-full h-full object-cover" />
+                      ? <img src={getImageUrl(src)} alt="" className="w-full h-full object-cover" />
                       : <div className="w-full h-full bg-[var(--color-surface)]" />
                     }
                   </button>
@@ -116,7 +106,6 @@ const PartDetail = () => {
           {/* ── Infos ──────────────────────────────────────────────── */}
           <div className="flex flex-col gap-5">
 
-            {/* Référence + position */}
             <div className="flex items-center gap-3 flex-wrap">
               {part.reference && (
                 <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-wider bg-[var(--color-surface)] border border-[var(--color-border)] px-3 py-1">
@@ -144,7 +133,6 @@ const PartDetail = () => {
               </h1>
             </div>
 
-            {/* Disponibilité */}
             <div className="flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${avail.dot}`} />
               <span className={`font-mono text-xs uppercase tracking-wider ${avail.color}`}>
@@ -155,7 +143,6 @@ const PartDetail = () => {
               )}
             </div>
 
-            {/* Prix */}
             <div className="border-t border-b border-[var(--color-border)] py-5">
               <p className="font-display text-5xl text-[var(--color-accent)]">
                 {part.price.toLocaleString("fr-DZ")}
@@ -163,12 +150,10 @@ const PartDetail = () => {
               </p>
             </div>
 
-            {/* Description */}
             {part.description && (
               <p className="text-[var(--color-muted)] text-sm leading-relaxed">{part.description}</p>
             )}
 
-            {/* Compatibilité */}
             {part.models?.length > 0 && (
               <div>
                 <p className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-wider mb-2">
@@ -177,16 +162,14 @@ const PartDetail = () => {
                 <div className="flex flex-wrap gap-2">
                   {part.models.map((m) => (
                     <span key={m._id} className="font-mono text-xs text-[var(--color-text)] bg-[var(--color-surface)] border border-[var(--color-border)] px-3 py-1">
-                      {m.name}{m.yearStart ? ` (${m.yearStart}${m.yearEnd ? `–${m.yearEnd}` : "+"})`  : ""}
+                      {m.name}{m.yearStart ? ` (${m.yearStart}${m.yearEnd ? `–${m.yearEnd}` : "+"})` : ""}
                     </span>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Quantité + Ajout panier */}
             <div className="flex gap-3 items-center mt-2">
-              {/* Sélecteur quantité */}
               <div className="flex items-center border border-[var(--color-border)]">
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))}
                   className="w-10 h-10 text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors font-display text-lg">
@@ -201,14 +184,12 @@ const PartDetail = () => {
                 </button>
               </div>
 
-              {/* Bouton principal */}
               <button onClick={handleAddToCart} disabled={adding || part.availability === "rupture"}
                 className="flex-1 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-white font-display uppercase tracking-widest text-sm py-3 transition-colors">
                 {adding ? "Ajout…" : part.availability === "rupture" ? "Indisponible" : "Ajouter au panier"}
               </button>
             </div>
 
-            {/* Message feedback */}
             {msg.text && (
               <p className={`font-mono text-xs px-4 py-3 border ${
                 msg.ok
@@ -219,7 +200,6 @@ const PartDetail = () => {
               </p>
             )}
 
-            {/* Lien panier */}
             <Link to="/cart" className="font-mono text-xs text-[var(--color-accent-2)] hover:underline uppercase tracking-wider mt-1">
               Voir le panier →
             </Link>
