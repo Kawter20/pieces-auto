@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { imageUrl } from "../services/api";
+import { api, getImageUrl } from "../services/api";
 
 // Icônes SVG inline pour les catégories
 const IconExterior = () => (
