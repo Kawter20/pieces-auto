@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { api } from "../services/api";
 import { api, getImageUrl } from "../services/api";
 
 // ─── Même carte produit que Parts.jsx ────────────────────────────────────────
