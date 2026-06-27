@@ -1,18 +1,16 @@
 import { Router } from "express";
-import upload from "../middleware/uploadMiddleware.js";
-import { uploadImages } from "../controllers/uploadController.js";
-import authMiddleware  from "../middleware/authMiddleware.js";
-import adminMiddleware from "../middleware/adminMiddleware.js";
+import { upload } from "../config/cloudinary.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-// POST /api/upload — jusqu'à 5 images en une fois (champ "images")
-router.post(
-  "/",
-  authMiddleware,
-  adminMiddleware,
-  upload.array("images", 5),
-  uploadImages
-);
+router.post("/", authMiddleware, upload.array("images", 5), (req, res) => {
+  try {
+    const urls = req.files.map((f) => f.path); // Cloudinary retourne l'URL complète
+    return res.status(200).json({ urls });
+  } catch (err) {
+    return res.status(500).json({ message: "Erreur upload." });
+  }
+});
 
 export default router;
