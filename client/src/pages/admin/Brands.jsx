@@ -57,7 +57,7 @@ const AdminBrands = () => {
     setBrandError(""); setBrandSaving(true);
     try {
       const res  = editingBrand
-        ? await put(`/api/brands/${editingBrand}`, brandForm)
+        ? await put(`/brands/${editingBrand}`, brandForm)
         : await post("/brands", brandForm);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -78,7 +78,7 @@ const AdminBrands = () => {
 
   const handleBrandDelete = async (id) => {
     if (!confirm("Supprimer cette marque ? Ses modèles liés empêcheront la suppression.")) return;
-    const res  = await del(`/api/brands/${id}`);
+    const res  = await del(`/brands/${id}`);
     const data = await res.json();
     if (!res.ok) { alert(data.message); return; }
     if (selectedBrand?._id === id) { setSelectedBrand(null); setModels([]); }
@@ -96,7 +96,7 @@ const AdminBrands = () => {
         yearStart: modelForm.yearStart || undefined,
       };
       const res  = editingModel
-        ? await put(`/api/models/${editingModel}`, payload)
+        ? await put(`/models/${editingModel}`, payload)
         : await post("/models", payload);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -115,7 +115,7 @@ const AdminBrands = () => {
 
   const handleModelDelete = async (id) => {
     if (!confirm("Supprimer ce modèle ?")) return;
-    const res  = await del(`/api/models/${id}`);
+    const res  = await del(`/models/${id}`);
     const data = await res.json();
     if (!res.ok) { alert(data.message); return; }
     loadModels(selectedBrand._id);

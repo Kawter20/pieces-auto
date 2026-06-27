@@ -22,7 +22,7 @@ const AdminOrders = () => {
   const load = (p = 1) => {
     setLoading(true);
     const q = new URLSearchParams({ page: p, limit: 15, ...(filterStatus && { status: filterStatus }) });
-    get(`/api/orders/admin/orders?${q}`)
+    get(`/orders/admin/orders?${q}`)
       .then((d) => { setOrders(d.orders || []); setTotalPages(d.pagination?.totalPages || 1); })
       .finally(() => setLoading(false));
   };
@@ -31,7 +31,7 @@ const AdminOrders = () => {
   useEffect(() => { load(page); }, [page]);       // eslint-disable-line
 
   const updateStatus = async (id, status) => {
-    const res  = await patch(`/api/orders/admin/orders/${id}/status`, { status });
+    const res  = await patch(`/orders/admin/orders/${id}/status`, { status });
     const data = await res.json();
     if (!res.ok) { alert(data.message); return; }
     setOrders((prev) => prev.map((o) => o._id === id ? { ...o, status: data.order.status, paymentStatus: data.order.paymentStatus } : o));

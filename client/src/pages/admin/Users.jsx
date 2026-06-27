@@ -16,7 +16,7 @@ const AdminUsers = () => {
   const load = (p = 1, q = activeSearch) => {
     setLoading(true);
     const params = new URLSearchParams({ page: p, limit: 15, ...(q && { search: q }) });
-    get(`/api/admin/users?${params}`)
+    get(`/admin/users?${params}`)
       .then((d) => {
         setUsers(d.users || []);
         setTotalPages(d.pagination?.totalPages || 1);
@@ -38,7 +38,7 @@ const AdminUsers = () => {
   const handleToggle = async (id) => {
     setToggling(id);
     try {
-      const data = await patch(`/api/admin/users/${id}/status`).then((r) => r.json());
+      const data = await patch(`/admin/users/${id}/status`).then((r) => r.json());
       setUsers((prev) =>
         prev.map((u) => u._id === id ? { ...u, active: data.user.active } : u)
       );

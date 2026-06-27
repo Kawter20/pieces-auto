@@ -27,7 +27,7 @@ const AdminCategories = () => {
         parentCategory: form.parentCategory || undefined,
       };
       const res  = editing
-        ? await put(`/api/categories/${editing}`, payload)
+        ? await put(`/categories/${editing}`, payload)
         : await post("/categories", payload);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -43,7 +43,7 @@ const AdminCategories = () => {
 
   const handleDelete = async (id) => {
     if (!confirm("Supprimer cette catégorie ?")) return;
-    const res  = await del(`/api/categories/${id}`);
+    const res  = await del(`/categories/${id}`);
     const data = await res.json();
     if (!res.ok) { alert(data.message); return; }
     load();

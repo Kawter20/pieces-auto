@@ -82,7 +82,7 @@ const AdminParts = () => {
   const loadParts = (p = 1) => {
     setLoading(true);
     const q = new URLSearchParams({ page: p, limit: 15, ...(search && { search }) });
-    get(`/api/parts?${q}`).then((d) => {
+    get(`/parts?${q}`).then((d) => {
       setParts(d.parts || []);
       setTotalPages(d.pagination?.totalPages || 1);
     }).finally(() => setLoading(false));
@@ -91,7 +91,7 @@ const AdminParts = () => {
   // Charge les modèles quand la marque change
   useEffect(() => {
     if (!form.brand) { setAllModels([]); return; }
-    get(`/api/brands/${form.brand}/models`).then((d) => setAllModels(d.models || []));
+    get(`/brands/${form.brand}/models`).then((d) => setAllModels(d.models || []));
   }, [form.brand]); // eslint-disable-line
 
   useEffect(() => { loadMeta(); loadParts(1); }, []); // eslint-disable-line
@@ -109,7 +109,7 @@ const AdminParts = () => {
         images: imageList,
       };
       const res = editing
-        ? await put(`/api/parts/${editing}`, payload)
+        ? await put(`/parts/${editing}`, payload)
         : await post("/parts", payload);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
@@ -132,7 +132,7 @@ const AdminParts = () => {
     setUploadError("");
     window.scrollTo(0, 0);
   };
-  const handleDelete = async (id) => { if (!confirm("Supprimer cette pièce ?")) return; await del(`/api/parts/${id}`); loadParts(page); };
+  const handleDelete = async (id) => { if (!confirm("Supprimer cette pièce ?")) return; await del(`/parts/${id}`); loadParts(page); };
   const cancel = () => { setEditing(null); setForm(EMPTY); setImageList([]); setError(""); setUploadError(""); };
 
   const toggleModel = (id) => {

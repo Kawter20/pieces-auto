@@ -37,7 +37,7 @@ const OrderDetail = () => {
     if (authLoading) return;
     if (!isAuthenticated) { navigate("/login"); return; }
 
-    get(`/api/orders/${id}`)
+    get(`/orders/${id}`)
       .then((d) => {
         if (!d.order) throw new Error("Commande introuvable.");
         setOrder(d.order);

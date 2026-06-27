@@ -17,7 +17,7 @@ const AdminMessages = () => {
 
   const loadThread = (userId) => {
     setSelected(userId);
-    get(`/api/messages/admin/messages/${userId}`)
+    get(`/messages/admin/messages/${userId}`)
       .then((d) => setThread(d.messages || []))
       .catch(() => {});
   };
@@ -29,7 +29,7 @@ const AdminMessages = () => {
     if (!reply.trim() || !selected) return;
     setSending(true);
     try {
-      const res  = await post(`/api/messages/admin/messages/${selected}/reply`, { content: reply.trim() });
+      const res  = await post(`/messages/admin/messages/${selected}/reply`, { content: reply.trim() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setReply("");
