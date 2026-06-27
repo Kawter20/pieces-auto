@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { api, getImageUrl } from "../services/api";
+import { api} from "../services/api";
+import { getImageUrl } from "../services/api";
 
 const SHIPPING_FEE = 500; // DZD — même valeur que le serveur
 

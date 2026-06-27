@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { api, getImageUrl } from "../services/api";
+import { api } from "../services/api";
+import { getImageUrl } from "../services/api";
 
 
 const AVAILABILITY = {

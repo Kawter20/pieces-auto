@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useApi } from "../../hooks/useApi";
-import { BASE_URL, getImageUrl } from "../../services/api";
+import { BASE_URL } from "../../services/api";
+import {getImageUrl } from "../../services/api";
 
 
 const EMPTY = { reference:"", position:"", name:"", description:"", price:"", stock:"", availability:"en_stock", brand:"", models:[], category:"" };
