@@ -3,8 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api, getImageUrl } from "../services/api";
 
-const SHIPPING_FEE = 500; // DZD — même valeur que le serveur
-
 const CartItem = ({ item, onQtyChange, onRemove }) => {
   const { part, quantity } = item;
   const [busy, setBusy] = useState(false);
@@ -22,7 +20,6 @@ const CartItem = ({ item, onQtyChange, onRemove }) => {
 
   return (
     <div className="flex gap-4 py-5 border-b border-[var(--color-border)] last:border-0">
-      {/* Image */}
       <Link to={`/parts/${part._id}`} className="shrink-0 w-20 h-20 bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden">
         {part.images?.[0]
           ? <img src={getImageUrl(part.images[0])} alt={part.name} className="w-full h-full object-cover" />
@@ -34,7 +31,6 @@ const CartItem = ({ item, onQtyChange, onRemove }) => {
         }
       </Link>
 
-      {/* Infos */}
       <div className="flex-1 min-w-0 flex flex-col gap-1">
         <p className="font-mono text-[10px] text-[var(--color-muted)] uppercase tracking-wider">Réf. {part.reference}</p>
         <Link to={`/parts/${part._id}`} className="font-display text-sm uppercase tracking-wider text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors line-clamp-2">
@@ -43,7 +39,6 @@ const CartItem = ({ item, onQtyChange, onRemove }) => {
         <p className="text-[var(--color-muted)] text-xs">{part.brand?.name}</p>
 
         <div className="mt-2 flex items-center gap-3 flex-wrap">
-          {/* Quantité */}
           <div className="flex items-center border border-[var(--color-border)]">
             <button disabled={busy || quantity <= 1} onClick={() => update(quantity - 1)}
               className="w-8 h-8 text-[var(--color-muted)] hover:text-[var(--color-text)] disabled:opacity-30 transition-colors text-sm">−</button>
@@ -51,8 +46,6 @@ const CartItem = ({ item, onQtyChange, onRemove }) => {
             <button disabled={busy || quantity >= part.stock} onClick={() => update(quantity + 1)}
               className="w-8 h-8 text-[var(--color-muted)] hover:text-[var(--color-text)] disabled:opacity-30 transition-colors text-sm">+</button>
           </div>
-
-          {/* Supprimer */}
           <button disabled={busy} onClick={remove}
             className="font-mono text-[10px] text-[var(--color-muted)] hover:text-[var(--color-accent)] uppercase tracking-wider transition-colors disabled:opacity-30">
             Supprimer
@@ -60,7 +53,6 @@ const CartItem = ({ item, onQtyChange, onRemove }) => {
         </div>
       </div>
 
-      {/* Prix */}
       <div className="shrink-0 text-right">
         <p className="font-display text-lg text-[var(--color-accent)]">
           {(part.price * quantity).toLocaleString("fr-DZ")}
@@ -79,52 +71,41 @@ const Cart = () => {
   const [total,   setTotal]   = useState(0);
   const [loading, setLoading] = useState(true);
 
-const fetchCart = async () => {
-  if (!token) {
-    navigate("/login");
-    return;
-  }
-
-  try {
-    const data = await api.getAuth("/cart");
-
-    setCart(data.cart);
-    setTotal(data.total || 0);
-  } catch (err) {
-    console.error("Erreur lors du chargement du panier :", err);
-  } finally {
-    setLoading(false);
-  }
-};
+  const fetchCart = async () => {
+    if (!token) { navigate("/login"); return; }
+    try {
+      const data = await api.getAuth("/cart");
+      setCart(data.cart);
+      setTotal(data.total || 0);
+    } catch (err) {
+      console.error("Erreur lors du chargement du panier :", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => { fetchCart(); }, []); // eslint-disable-line
 
-const updateQty = async (partId, quantity) => {
-  try {
-    await api.post("/cart", {
-      partId,
-      quantity,
-    });
-
-    await fetchCart();
-  } catch (err) {
-    console.error(err);
-  }
-};
+  const updateQty = async (partId, quantity) => {
+    try {
+      await api.post("/cart", { partId, quantity });
+      await fetchCart();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const removeItem = async (partId) => {
-  try {
-    await api.delete(`/cart/${partId}`);
-    await fetchCart();
-  } catch (err) {
-    console.error(err);
-  }
-};
+    try {
+      await api.delete(`/cart/${partId}`);
+      await fetchCart();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-  const items = cart?.items || [];
-  const subtotal    = total;
-  const shippingFee = items.length > 0 ? SHIPPING_FEE : 0;
-  const grandTotal  = subtotal + shippingFee;
+  const items      = cart?.items || [];
+  const grandTotal = total;
 
   return (
     <main className="flex-1">
@@ -171,21 +152,7 @@ const updateQty = async (partId, quantity) => {
             <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-6 flex flex-col gap-4 sticky top-20">
               <h2 className="font-display text-sm uppercase tracking-widest text-[var(--color-text)]">Récapitulatif</h2>
 
-              <div className="flex flex-col gap-3 py-4 border-t border-b border-[var(--color-border)]">
-                <div className="flex justify-between">
-                  <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-wider">Sous-total</span>
-                  <span className="font-mono text-xs text-[var(--color-text)]">{subtotal.toLocaleString("fr-DZ")} DA</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-wider">Livraison</span>
-                  <span className="font-mono text-xs text-[var(--color-accent-2)]">{shippingFee.toLocaleString("fr-DZ")} DA</span>
-                </div>
-                <p className="font-mono text-[10px] text-[var(--color-border)]">
-                  Livraison domicile · retrait atelier gratuit
-                </p>
-              </div>
-
-              <div className="flex justify-between items-baseline">
+              <div className="flex justify-between items-baseline pt-4 border-t border-[var(--color-border)]">
                 <span className="font-display text-sm uppercase tracking-wider text-[var(--color-text)]">Total</span>
                 <span className="font-display text-2xl text-[var(--color-accent)]">
                   {grandTotal.toLocaleString("fr-DZ")}
