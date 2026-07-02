@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, getImageUrl } from "../services/api";
 
-// Icônes SVG inline pour les catégories
 const IconExterior = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.4}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
@@ -19,13 +18,6 @@ const IconAccessory = () => (
   </svg>
 );
 
-const CATEGORIES = [
-  { slug: "exterieur",   label: "Extérieur",    desc: "Carrosserie, vitres, phares, rétroviseurs",    Icon: IconExterior,  accent: "var(--color-accent)" },
-  { slug: "interieur",   label: "Intérieur",    desc: "Tableau de bord, sièges, tapis, climatisation", Icon: IconInterior,  accent: "var(--color-accent-2)" },
-  { slug: "accessoires", label: "Accessoires",  desc: "Entretien, électronique, attelage, sécurité",  Icon: IconAccessory, accent: "var(--color-muted)" },
-];
-
-// Logos de marques sous forme de sigles (en l'absence d'images réelles)
 const BRAND_COLORS = ["var(--color-accent)","var(--color-accent-2)","var(--color-text)","var(--color-accent)","var(--color-accent-2)","var(--color-text)"];
 
 const AVAILABILITY_LABELS = {
@@ -42,10 +34,7 @@ const BrandCard = ({ brand, index }) => (
     {brand.logo ? (
       <img src={brand.logo} alt={brand.name} className="h-10 w-auto object-contain filter grayscale group-hover:grayscale-0 transition-all" />
     ) : (
-      <span
-        className="font-display text-2xl font-bold tracking-wider"
-        style={{ color: BRAND_COLORS[index % BRAND_COLORS.length] }}
-      >
+      <span className="font-display text-2xl font-bold tracking-wider" style={{ color: BRAND_COLORS[index % BRAND_COLORS.length] }}>
         {brand.name.slice(0, 3).toUpperCase()}
       </span>
     )}
@@ -55,7 +44,6 @@ const BrandCard = ({ brand, index }) => (
   </Link>
 );
 
-// ── Carte pièce (version compacte pour la page d'accueil) ─────────────────────
 const FeaturedPartCard = ({ part }) => {
   const avail = AVAILABILITY_LABELS[part.availability] || AVAILABILITY_LABELS.en_stock;
   return (
@@ -96,11 +84,11 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [search,  setSearch]  = useState("");
 
-  const [featuredParts,   setFeaturedParts]   = useState([]);
-  const [partsLoading,    setPartsLoading]    = useState(true);
+  const [featuredParts, setFeaturedParts] = useState([]);
+  const [partsLoading,  setPartsLoading]  = useState(true);
 
   useEffect(() => {
-    fetch("https://pieces-auto-2.onrender.com/api/brands")
+    fetch("https://pieces-auto-2.onrender.com/api/brands?limit=6&sort=createdAt&order=desc")
       .then((r) => r.json())
       .then((d) => setBrands(d.brands || []))
       .catch(() => {})
@@ -125,19 +113,17 @@ const Home = () => {
 
       {/* ── HERO ────────────────────────────────────────────────────── */}
       <section className="relative bg-[var(--color-bg)] border-b border-[var(--color-border)] overflow-hidden min-h-[520px]">
-        {/* Grille décorative en fond */}
         <div
           className="absolute inset-0 opacity-[0.03]"
           style={{
-            backgroundImage:
-              "linear-gradient(var(--color-text) 1px, transparent 1px), linear-gradient(90deg, var(--color-text) 1px, transparent 1px)",
+            backgroundImage: "linear-gradient(var(--color-text) 1px, transparent 1px), linear-gradient(90deg, var(--color-text) 1px, transparent 1px)",
             backgroundSize: "40px 40px",
           }}
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20 grid md:grid-cols-2 gap-10 items-center">
 
-          {/* ── Colonne gauche : texte ─────────────────────────────── */}
+          {/* ── Colonne gauche ─────────────────────────────────────── */}
           <div>
             <div className="flex items-center gap-3 mb-6">
               <span className="w-3 h-3 rounded-full bg-[var(--color-accent)] shrink-0" />
@@ -159,8 +145,7 @@ const Home = () => {
 
             <form onSubmit={handleSearch} className="mt-8 flex gap-0 max-w-md">
               <input
-                type="text"
-                value={search}
+                type="text" value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Nom, référence, marque…"
                 className="flex-1 bg-[var(--color-surface)] border border-[var(--color-border)] focus:border-[var(--color-accent)] outline-none px-5 py-3 text-[var(--color-text)] placeholder-[var(--color-muted)] text-sm transition-colors"
@@ -172,17 +157,14 @@ const Home = () => {
             </form>
 
             <div className="mt-8 flex gap-6">
-              <Link to="/brands"
-                className="px-6 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-display text-xs uppercase tracking-widest transition-colors">
+              <Link to="/brands" className="px-6 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-display text-xs uppercase tracking-widest transition-colors">
                 Choisir une marque
               </Link>
-              <Link to="/parts"
-                className="px-6 py-3 border border-[var(--color-border)] hover:border-[var(--color-accent)] text-[var(--color-muted)] hover:text-[var(--color-text)] font-display text-xs uppercase tracking-widest transition-colors">
+              <Link to="/parts" className="px-6 py-3 border border-[var(--color-border)] hover:border-[var(--color-accent)] text-[var(--color-muted)] hover:text-[var(--color-text)] font-display text-xs uppercase tracking-widest transition-colors">
                 Voir catégories
               </Link>
             </div>
 
-            {/* Stats */}
             <div className="mt-10 flex gap-8">
               {[
                 { value: "500+", label: "Références" },
@@ -197,9 +179,8 @@ const Home = () => {
             </div>
           </div>
 
-          {/* ── Colonne droite : diagramme voiture numérotée ───────── */}
+          {/* ── Colonne droite : diagramme voiture ─────────────────── */}
           <div className="relative bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden">
-            {/* Grille de fond */}
             <div className="absolute inset-0 opacity-[0.04]"
               style={{
                 backgroundImage: "linear-gradient(var(--color-text) 1px, transparent 1px), linear-gradient(90deg, var(--color-text) 1px, transparent 1px)",
@@ -207,68 +188,68 @@ const Home = () => {
               }}
             />
 
-            {/* SVG voiture */}
-            <svg viewBox="0 0 620 360" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto relative z-10 px-4 py-6">
+            {/* SVG voiture avec 8 points */}
+            <svg viewBox="0 0 620 380" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto relative z-10 px-4 py-6">
+
+              {/* Sol */}
+              <line x1="50" y1="275" x2="590" y2="275" stroke="var(--color-border)" strokeWidth="1" />
 
               {/* Corps voiture */}
               <g stroke="var(--color-text)" strokeWidth="1.8" fill="none" opacity="0.75">
-                {/* Toit */}
-                <path d="M 195 148 L 245 100 L 390 96 L 455 132 L 510 136" strokeLinecap="round" />
-                {/* Montant B */}
-                <line x1="358" y1="98" x2="356" y2="172" strokeDasharray="3 2" opacity="0.5" />
-                {/* Corps */}
-                <path d="M 90 180 L 105 148 L 195 148 L 195 172 L 510 172 L 540 180 L 548 210 L 90 210 Z" strokeLinejoin="round" />
-                {/* Porte AV */}
-                <line x1="195" y1="172" x2="195" y2="210" />
-                {/* Poignée AV */}
-                <line x1="220" y1="191" x2="248" y2="191" />
-                {/* Porte AR */}
-                <line x1="356" y1="172" x2="356" y2="210" />
-                {/* Poignée AR */}
-                <line x1="380" y1="191" x2="408" y2="191" />
+                <path d="M 90 185 L 105 150 L 195 150 L 245 100 L 390 96 L 455 132 L 510 136 L 540 185 L 540 220 L 90 220 Z" strokeLinejoin="round"/>
+                <line x1="195" y1="150" x2="195" y2="220"/>
+                <line x1="356" y1="98" x2="356" y2="220"/>
+                <line x1="295" y1="100" x2="293" y2="152" strokeDasharray="3 2" opacity="0.5"/>
+                <line x1="218" y1="197" x2="248" y2="197"/>
+                <line x1="375" y1="197" x2="405" y2="197"/>
               </g>
 
               {/* Phare AV */}
               <g stroke="var(--color-text)" strokeWidth="1.6" fill="none" opacity="0.75">
-                <rect x="78" y="178" width="16" height="11" rx="2" />
-                <line x1="84" y1="178" x2="84" y2="189" />
+                <rect x="77" y="183" width="16" height="11" rx="2"/>
+                <line x1="83" y1="183" x2="83" y2="194"/>
               </g>
 
               {/* Phare AR */}
               <g stroke="var(--color-text)" strokeWidth="1.6" fill="none" opacity="0.75">
-                <rect x="544" y="178" width="16" height="11" rx="2" />
-                <line x1="552" y1="178" x2="552" y2="189" />
+                <rect x="544" y="183" width="16" height="11" rx="2"/>
+                <line x1="552" y1="183" x2="552" y2="194"/>
               </g>
 
               {/* Rétroviseur */}
               <g stroke="var(--color-text)" strokeWidth="1.6" fill="none" opacity="0.75">
-                <rect x="178" y="152" width="14" height="9" rx="2" />
+                <rect x="178" y="154" width="14" height="9" rx="2"/>
               </g>
 
+              {/* Zone moteur (ballast) */}
+              <rect x="92" y="162" width="40" height="18" rx="2" stroke="var(--color-accent)" strokeWidth="1" fill="none" strokeDasharray="3 2" opacity="0.5"/>
+
+              {/* Zone tableau de bord (calculateur) */}
+              <rect x="200" y="160" width="42" height="18" rx="2" stroke="var(--color-accent)" strokeWidth="1" fill="none" strokeDasharray="3 2" opacity="0.5"/>
+
               {/* Roue AV */}
-              <circle cx="200" cy="234" r="36" stroke="var(--color-text)" strokeWidth="1.8" fill="none" opacity="0.75"/>
-              <circle cx="200" cy="234" r="15" stroke="var(--color-text)" strokeWidth="1.2" fill="none" opacity="0.45"/>
+              <circle cx="200" cy="244" r="36" stroke="var(--color-text)" strokeWidth="1.8" fill="none" opacity="0.75"/>
+              <circle cx="200" cy="244" r="15" stroke="var(--color-text)" strokeWidth="1.2" fill="none" opacity="0.45"/>
 
               {/* Roue AR */}
-              <circle cx="450" cy="234" r="36" stroke="var(--color-text)" strokeWidth="1.8" fill="none" opacity="0.75"/>
-              <circle cx="450" cy="234" r="15" stroke="var(--color-text)" strokeWidth="1.2" fill="none" opacity="0.45"/>
-
-              {/* Sol */}
-              <line x1="50" y1="270" x2="590" y2="270" stroke="var(--color-border)" strokeWidth="1" />
+              <circle cx="450" cy="244" r="36" stroke="var(--color-text)" strokeWidth="1.8" fill="none" opacity="0.75"/>
+              <circle cx="450" cy="244" r="15" stroke="var(--color-text)" strokeWidth="1.2" fill="none" opacity="0.45"/>
 
               {/* Points numérotés */}
               {[
-                { n:"01", x:555, y:183, lx1:544, ly1:183, lx2:530, ly2:183 },  // Phares AR (droite)
-                { n:"02", x:260, y:72,  lx1:260, ly1:87,  lx2:260, ly2:103 },  // Rétroviseurs (haut)
-                { n:"03", x:370, y:72,  lx1:370, ly1:87,  lx2:370, ly2:98  },  // Vitres (haut)
-                { n:"04", x:65,  y:210, lx1:80,  ly1:207, lx2:88,  ly2:207 },  // Pare-chocs (gauche)
-                { n:"05", x:200, y:300, lx1:200, ly1:285, lx2:200, ly2:270 },  // Jantes AV (bas)
-                { n:"06", x:450, y:300, lx1:450, ly1:285, lx2:450, ly2:270 },  // Carrosserie / Jantes AR (bas)
+                { n:"01", x:565, y:178, lx1:544, ly1:188, lx2:552, ly2:178 },
+                { n:"02", x:260, y:72,  lx1:260, ly1:87,  lx2:260, ly2:103 },
+                { n:"03", x:370, y:72,  lx1:370, ly1:87,  lx2:370, ly2:98  },
+                { n:"04", x:65,  y:215, lx1:80,  ly1:212, lx2:88,  ly2:212 },
+                { n:"05", x:200, y:305, lx1:200, ly1:290, lx2:200, ly2:280 },
+                { n:"06", x:450, y:305, lx1:450, ly1:290, lx2:450, ly2:280 },
+                { n:"07", x:112, y:138, lx1:112, ly1:153, lx2:112, ly2:162 },
+                { n:"08", x:265, y:138, lx1:242, ly1:153, lx2:225, ly2:162 },
               ].map(({ n, x, y, lx1, ly1, lx2, ly2 }) => (
                 <g key={n}>
                   <line x1={lx1} y1={ly1} x2={lx2} y2={ly2}
-                    stroke="var(--color-accent)" strokeWidth="1.2" strokeDasharray="3 2" />
-                  <circle cx={x} cy={y} r="15" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="1.8" />
+                    stroke="var(--color-accent)" strokeWidth="1.2" strokeDasharray="3 2"/>
+                  <circle cx={x} cy={y} r="15" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="1.8"/>
                   <text x={x} y={y + 4} textAnchor="middle"
                     fill="var(--color-accent)" fontSize="9" fontFamily="JetBrains Mono, monospace" fontWeight="600">
                     {n}
@@ -277,18 +258,20 @@ const Home = () => {
               ))}
             </svg>
 
-            {/* Légende sous la voiture */}
+            {/* Légende */}
             <div className="border-t border-[var(--color-border)] grid grid-cols-2 gap-0 relative z-10">
               {[
-                { n:"01", label:"Phares & feux"  },
-                { n:"02", label:"Rétroviseurs"   },
-                { n:"03", label:"Vitres"          },
-                { n:"04", label:"Pare-chocs"      },
-                { n:"05", label:"Jantes"          },
-                { n:"06", label:"Carrosserie"     },
+                { n:"01", label:"Phares & feux"         },
+                { n:"02", label:"Rétroviseurs"           },
+                { n:"03", label:"Vitres"                 },
+                { n:"04", label:"Pare-chocs"             },
+                { n:"05", label:"Jantes"                 },
+                { n:"06", label:"Carrosserie"            },
+                { n:"07", label:"Ballast / Module"       },
+                { n:"08", label:"Calculateur / Mémoire" },
               ].map(({ n, label }) => (
                 <Link key={n} to="/parts"
-                  className="flex items-center gap-2 px-4 py-2.5 border-r border-b border-[var(--color-border)] hover:bg-[var(--color-bg)] transition-colors group last:border-b-0">
+                  className="flex items-center gap-2 px-4 py-2.5 border-r border-b border-[var(--color-border)] hover:bg-[var(--color-bg)] transition-colors group">
                   <span className="font-mono text-[10px] text-[var(--color-accent)] shrink-0">{n}</span>
                   <span className="font-mono text-[10px] text-[var(--color-muted)] group-hover:text-[var(--color-text)] uppercase tracking-wider transition-colors">{label}</span>
                 </Link>
@@ -303,38 +286,23 @@ const Home = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-widest">
-              Parcourir par
-            </span>
-            <h2 className="font-display text-2xl uppercase tracking-wider text-[var(--color-text)] mt-1">
-              Marque de véhicule
-            </h2>
+            <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-widest">Parcourir par</span>
+            <h2 className="font-display text-2xl uppercase tracking-wider text-[var(--color-text)] mt-1">Marque de véhicule</h2>
           </div>
-          <Link
-            to="/brands"
-            className="font-mono text-xs text-[var(--color-accent)] hover:underline uppercase tracking-wider"
-          >
-            Toutes →
-          </Link>
+          <Link to="/brands" className="font-mono text-xs text-[var(--color-accent)] hover:underline uppercase tracking-wider">Toutes →</Link>
         </div>
 
         {loading ? (
-          /* Skeleton */
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-24 bg-[var(--color-surface)] animate-pulse" />
-            ))}
+            {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-24 bg-[var(--color-surface)] animate-pulse" />)}
           </div>
         ) : brands.length === 0 ? (
           <div className="border border-dashed border-[var(--color-border)] py-16 text-center">
             <p className="text-[var(--color-muted)] font-mono text-sm">Aucune marque disponible.</p>
-            <p className="text-[var(--color-border)] text-xs mt-1">Connecte le serveur et ajoute des marques via l'API.</p>
           </div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-            {brands.map((brand, i) => (
-              <BrandCard key={brand._id} brand={brand} index={i} />
-            ))}
+            {brands.map((brand, i) => <BrandCard key={brand._id} brand={brand} index={i} />)}
           </div>
         )}
       </section>
@@ -343,26 +311,15 @@ const Home = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--color-border)]">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-widest">
-              Dernières références
-            </span>
-            <h2 className="font-display text-2xl uppercase tracking-wider text-[var(--color-text)] mt-1">
-              Pièces ajoutées récemment
-            </h2>
+            <span className="font-mono text-xs text-[var(--color-muted)] uppercase tracking-widest">Dernières références</span>
+            <h2 className="font-display text-2xl uppercase tracking-wider text-[var(--color-text)] mt-1">Pièces ajoutées récemment</h2>
           </div>
-          <Link
-            to="/parts"
-            className="font-mono text-xs text-[var(--color-accent)] hover:underline uppercase tracking-wider"
-          >
-            Tout le catalogue →
-          </Link>
+          <Link to="/parts" className="font-mono text-xs text-[var(--color-accent)] hover:underline uppercase tracking-wider">Tout le catalogue →</Link>
         </div>
 
         {partsLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] bg-[var(--color-surface)] animate-pulse" />
-            ))}
+            {Array.from({ length: 4 }).map((_, i) => <div key={i} className="aspect-[3/4] bg-[var(--color-surface)] animate-pulse" />)}
           </div>
         ) : featuredParts.length === 0 ? (
           <div className="border border-dashed border-[var(--color-border)] py-16 text-center">
@@ -370,9 +327,7 @@ const Home = () => {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {featuredParts.map((part) => (
-              <FeaturedPartCard key={part._id} part={part} />
-            ))}
+            {featuredParts.map((part) => <FeaturedPartCard key={part._id} part={part} />)}
           </div>
         )}
       </section>
@@ -388,10 +343,7 @@ const Home = () => {
               Domicile ou retrait à l'atelier — paiement à la livraison accepté.
             </p>
           </div>
-          <Link
-            to="/parts"
-            className="shrink-0 px-8 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-display text-sm uppercase tracking-widest transition-colors"
-          >
+          <Link to="/parts" className="shrink-0 px-8 py-3 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white font-display text-sm uppercase tracking-widest transition-colors">
             Voir le catalogue
           </Link>
         </div>
