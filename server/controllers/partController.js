@@ -16,24 +16,28 @@ const buildFilter = async ({ brand, model, category, minPrice, maxPrice, availab
   if (search) filter.$text = { $search: search };
 
   if (q?.trim()) {
-    const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const words = q.trim().split(/\s+/);
 
-    // Chercher les marques et modèles qui correspondent au texte
     const [matchingBrands, matchingModels] = await Promise.all([
-      Brand.find({ name: regex }).select("_id"),
-      VehicleModel.find({ name: regex }).select("_id"),
+      Brand.find({ name: { $in: words.map(w => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")) } }).select("_id"),
+      VehicleModel.find({ name: { $in: words.map(w => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")) } }).select("_id"),
     ]);
 
     const brandIds = matchingBrands.map((b) => b._id);
     const modelIds = matchingModels.map((m) => m._id);
 
-    filter.$or = [
-      { name:         regex },
-      { reference:    regex },
-      { oemReference: regex },
-      ...(brandIds.length ? [{ brand: { $in: brandIds } }] : []),
-      ...(modelIds.length ? [{ models: { $in: modelIds } }] : []),
-    ];
+    const wordConditions = words.flatMap(word => {
+      const regex = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      return [
+        { name:         regex },
+        { reference:    regex },
+        { oemReference: regex },
+        ...(brandIds.length ? [{ brand: { $in: brandIds } }] : []),
+        ...(modelIds.length ? [{ models: { $in: modelIds } }] : []),
+      ];
+    });
+
+    filter.$or = wordConditions;
   }
 
   return filter;
@@ -114,17 +118,17 @@ export const createPart = async (req, res) => {
     if (!brandDoc)    return res.status(404).json({ message: "Marque introuvable." });
     if (!categoryDoc) return res.status(404).json({ message: "Catégorie introuvable." });
     const part = await Part.create({
-      reference:   reference?.trim(),
+      reference:    reference?.trim(),
       oemReference: oemReference?.trim() || undefined,
-      position:    position || "",
-      name:        name.trim(),
-      description: description?.trim() || undefined,
-      price:       Number(price),
-      stock:       stock !== undefined ? Number(stock) : 0,
+      position:     position || "",
+      name:         name.trim(),
+      description:  description?.trim() || undefined,
+      price:        Number(price),
+      stock:        stock !== undefined ? Number(stock) : 0,
       availability: availability || "en_stock",
-      images:      Array.isArray(images) ? images : [],
+      images:       Array.isArray(images) ? images : [],
       brand,
-      models:      Array.isArray(models) ? models : [],
+      models:       Array.isArray(models) ? models : [],
       category,
     });
     await part.populate([
