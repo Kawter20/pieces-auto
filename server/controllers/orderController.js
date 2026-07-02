@@ -2,8 +2,11 @@ import { Order, Cart, Part } from "../models/index.js";
 
 const SHIPPING_FEES = { domicile: 500, retrait_atelier: 0 };
 const ORDER_STATUS_TRANSITIONS = {
-  en_attente: ["en_preparation","annulee"], en_preparation: ["expediee","annulee"],
-  expediee: ["livree"], livree: [], annulee: [],
+  en_attente:     ["en_preparation", "expediee", "livree", "annulee"],
+  en_preparation: ["expediee", "livree", "annulee"],
+  expediee:       ["livree", "annulee"],
+  livree:         [],
+  annulee:        [],
 };
 
 export const createOrder = async (req, res) => {
@@ -12,24 +15,64 @@ export const createOrder = async (req, res) => {
     if (!paymentMethod || !["cash","baridimob"].includes(paymentMethod)) return res.status(400).json({ message: 'paymentMethod requis : "cash" ou "baridimob".' });
     if (!deliveryType || !["domicile","retrait_atelier"].includes(deliveryType)) return res.status(400).json({ message: 'deliveryType requis : "domicile" ou "retrait_atelier".' });
     if (deliveryType === "domicile" && !deliveryAddress?.wilaya) return res.status(400).json({ message: "deliveryAddress.wilaya requis." });
+
     const cart = await Cart.findOne({ user: req.user.id }).populate("items.part");
     if (!cart || cart.items.length === 0) return res.status(400).json({ message: "Le panier est vide." });
+
     const stockErrors = [];
     for (const item of cart.items) {
       if (!item.part || item.part.availability === "rupture" || item.quantity > item.part.stock)
         stockErrors.push(`"${item.part?.name}" : stock ${item.part?.stock}, demandé ${item.quantity}`);
     }
     if (stockErrors.length) return res.status(400).json({ message: "Stock insuffisant.", errors: stockErrors });
-    const orderItems = cart.items.map((item) => ({ part: item.part._id, reference: item.part.reference, name: item.part.name, price: item.part.price, quantity: item.quantity }));
+
+    const orderItems = cart.items.map((item) => ({
+      part:      item.part._id,
+      reference: item.part.reference,
+      name:      item.part.name,
+      price:     item.part.price,
+      quantity:  item.quantity,
+    }));
+
     const subtotal    = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
     const shippingFee = SHIPPING_FEES[deliveryType] ?? 0;
     const total       = subtotal + shippingFee;
-    const order = await Order.create({ user: req.user.id, items: orderItems, subtotal, shippingFee, discount: 0, total, paymentMethod, deliveryType, deliveryAddress: deliveryType === "domicile" ? deliveryAddress : {} });
-    await Promise.all(cart.items.map((item) => Part.findByIdAndUpdate(item.part._id, { $inc: { stock: -item.quantity } })));
+
+    const order = await Order.create({
+      user: req.user.id,
+      items: orderItems,
+      subtotal,
+      shippingFee,
+      discount: 0,
+      total,
+      paymentMethod,
+      deliveryType,
+      deliveryAddress: deliveryType === "domicile" ? deliveryAddress : {},
+      clientInfo: req.body.clientInfo || {},
+    });
+
+    // ── Décrémenter le stock et mettre en rupture si stock = 0 ──
+    await Promise.all(cart.items.map(async (item) => {
+      const updatedPart = await Part.findByIdAndUpdate(
+        item.part._id,
+        { $inc: { stock: -item.quantity } },
+        { new: true }
+      );
+      if (updatedPart && updatedPart.stock <= 0) {
+        await Part.findByIdAndUpdate(item.part._id, {
+          stock:        0,
+          availability: "rupture",
+        });
+      }
+    }));
+
     await Cart.findByIdAndDelete(cart._id);
     await order.populate("user", "firstName lastName email phone");
     return res.status(201).json({ message: "Commande créée.", order });
-  } catch (error) { console.error("[createOrder]", error); return res.status(500).json({ message: "Erreur serveur." }); }
+  } catch (error) {
+    console.error("[createOrder]", error);
+    return res.status(500).json({ message: "Erreur serveur." });
+  }
 };
 
 export const getMyOrders = async (req, res) => {
