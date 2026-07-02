@@ -1,6 +1,6 @@
 import { Part, Brand, VehicleModel, Category } from "../models/index.js";
 
-const buildFilter = ({ brand, model, category, minPrice, maxPrice, availability, search, q }) => {
+const buildFilter = async ({ brand, model, category, minPrice, maxPrice, availability, search, q }) => {
   const filter = {};
   if (brand)        filter.brand        = brand;
   if (category)     filter.category     = category;
@@ -13,17 +13,26 @@ const buildFilter = ({ brand, model, category, minPrice, maxPrice, availability,
     if (maxPrice) filter.price.$lte = Number(maxPrice);
   }
 
-  // Recherche full-text via index MongoDB (paramètre "search")
   if (search) filter.$text = { $search: search };
 
-  // Recherche insensible à la casse sur nom, référence et référence OEM (paramètre "q")
-  // Utilise $or + regex pour couvrir les 3 champs sans dépendre de l'index text
   if (q?.trim()) {
     const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
+    // Chercher les marques et modèles qui correspondent au texte
+    const [matchingBrands, matchingModels] = await Promise.all([
+      Brand.find({ name: regex }).select("_id"),
+      VehicleModel.find({ name: regex }).select("_id"),
+    ]);
+
+    const brandIds = matchingBrands.map((b) => b._id);
+    const modelIds = matchingModels.map((m) => m._id);
+
     filter.$or = [
       { name:         regex },
       { reference:    regex },
       { oemReference: regex },
+      ...(brandIds.length ? [{ brand: { $in: brandIds } }] : []),
+      ...(modelIds.length ? [{ models: { $in: modelIds } }] : []),
     ];
   }
 
@@ -40,11 +49,10 @@ export const getParts = async (req, res) => {
       sort = "createdAt", order = "desc",
     } = req.query;
 
-    const filter  = buildFilter({ brand, model, category, minPrice, maxPrice, availability, search, q });
+    const filter  = await buildFilter({ brand, model, category, minPrice, maxPrice, availability, search, q });
     const skip    = (Number(page) - 1) * Number(limit);
     const sortDir = order === "asc" ? 1 : -1;
 
-    // Si recherche full-text active, trier par pertinence en priorité
     const sortObj = search
       ? { score: { $meta: "textScore" }, [sort]: sortDir }
       : { [sort]: sortDir };
@@ -80,7 +88,9 @@ export const getParts = async (req, res) => {
 export const getPartById = async (req, res) => {
   try {
     const part = await Part.findById(req.params.id)
-      .populate("brand", "name logo description").populate("models", "name yearStart yearEnd").populate("category", "name slug parentCategory");
+      .populate("brand", "name logo description")
+      .populate("models", "name yearStart yearEnd")
+      .populate("category", "name slug parentCategory");
     if (!part) return res.status(404).json({ message: "Pièce introuvable." });
     return res.status(200).json({ part });
   } catch (error) { return res.status(500).json({ message: "Erreur serveur." }); }
@@ -96,7 +106,6 @@ export const createPart = async (req, res) => {
     if (!category) missing.push("category");
     if (missing.length) return res.status(400).json({ message: `Champs manquants : ${missing.join(", ")}.` });
 
-    // Vérifier doublon de référence seulement si fournie
     if (reference) {
       const existingRef = await Part.findOne({ reference: reference.trim() });
       if (existingRef) return res.status(409).json({ message: `La référence "${reference.trim()}" existe déjà.` });
@@ -105,16 +114,29 @@ export const createPart = async (req, res) => {
     if (!brandDoc)    return res.status(404).json({ message: "Marque introuvable." });
     if (!categoryDoc) return res.status(404).json({ message: "Catégorie introuvable." });
     const part = await Part.create({
-      reference: reference.trim(), oemReference: oemReference?.trim() || undefined,
-      position: position || "",
-      name: name.trim(), description: description?.trim() || undefined,
-      price: Number(price), stock: stock !== undefined ? Number(stock) : 0,
-      availability: availability || "en_stock", images: Array.isArray(images) ? images : [],
-      brand, models: Array.isArray(models) ? models : [], category,
+      reference:   reference?.trim(),
+      oemReference: oemReference?.trim() || undefined,
+      position:    position || "",
+      name:        name.trim(),
+      description: description?.trim() || undefined,
+      price:       Number(price),
+      stock:       stock !== undefined ? Number(stock) : 0,
+      availability: availability || "en_stock",
+      images:      Array.isArray(images) ? images : [],
+      brand,
+      models:      Array.isArray(models) ? models : [],
+      category,
     });
-    await part.populate([{ path: "brand", select: "name logo" }, { path: "models", select: "name yearStart yearEnd" }, { path: "category", select: "name slug" }]);
+    await part.populate([
+      { path: "brand",    select: "name logo" },
+      { path: "models",   select: "name yearStart yearEnd" },
+      { path: "category", select: "name slug" },
+    ]);
     return res.status(201).json({ message: "Pièce créée.", part });
-  } catch (error) { console.error("[createPart]", error); return res.status(500).json({ message: "Erreur serveur." }); }
+  } catch (error) {
+    console.error("[createPart]", error);
+    return res.status(500).json({ message: "Erreur serveur." });
+  }
 };
 
 export const updatePart = async (req, res) => {
@@ -139,7 +161,11 @@ export const updatePart = async (req, res) => {
       ...(category     !== undefined && { category }),
     };
     const part = await Part.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true })
-      .populate([{ path: "brand", select: "name logo" }, { path: "models", select: "name yearStart yearEnd" }, { path: "category", select: "name slug" }]);
+      .populate([
+        { path: "brand",    select: "name logo" },
+        { path: "models",   select: "name yearStart yearEnd" },
+        { path: "category", select: "name slug" },
+      ]);
     if (!part) return res.status(404).json({ message: "Pièce introuvable." });
     return res.status(200).json({ message: "Pièce mise à jour.", part });
   } catch (error) { return res.status(500).json({ message: "Erreur serveur." }); }
