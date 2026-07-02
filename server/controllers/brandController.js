@@ -3,9 +3,14 @@ import { Brand, VehicleModel } from "../models/index.js";
 // ─── GET /api/brands ──────────────────────────────────────────────────────────
 export const getBrands = async (req, res) => {
   try {
-    const brands = await Brand.find().sort({ name: 1 });
+    const { limit, sort = "createdAt", order = "desc" } = req.query;
+    const sortDir = order === "desc" ? -1 : 1;
 
-    // Ajouter le compteur de modèles pour chaque marque
+    let query = Brand.find().sort({ [sort]: sortDir });
+    if (limit) query = query.limit(Number(limit));
+
+    const brands = await query;
+
     const brandsWithCount = await Promise.all(
       brands.map(async (brand) => {
         const modelsCount = await VehicleModel.countDocuments({ brand: brand._id });
