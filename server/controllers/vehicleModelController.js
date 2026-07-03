@@ -4,13 +4,17 @@ import { VehicleModel, Brand } from "../models/index.js";
 export const getModelsByBrand = async (req, res) => {
   try {
     const brand = await Brand.findById(req.params.id);
-    if (!brand) return res.status(404).json({ message: "Marque introuvable." });
+    if (!brand)
+      return res.status(404).json({ message: "Marque introuvable." });
 
     const models = await VehicleModel.find({ brand: req.params.id })
-      .populate("brand", "name logo")
+      .select("_id name")   // ← seulement id + nom
       .sort({ name: 1 });
 
-    return res.status(200).json({ brand: brand.name, models });
+    return res.status(200).json({
+      brand: brand.name,
+      models,
+    });
   } catch (error) {
     console.error("[getModelsByBrand]", error);
     return res.status(500).json({ message: "Erreur serveur." });
