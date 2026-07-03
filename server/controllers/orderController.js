@@ -1,6 +1,5 @@
 import { Order, Cart, Part } from "../models/index.js";
 
-const SHIPPING_FEES = { domicile: 500, retrait_atelier: 0 };
 const ORDER_STATUS_TRANSITIONS = {
   en_attente:     ["en_preparation", "expediee", "livree", "annulee"],
   en_preparation: ["expediee", "livree", "annulee"],
@@ -35,8 +34,8 @@ export const createOrder = async (req, res) => {
     }));
 
     const subtotal    = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const shippingFee = SHIPPING_FEES[deliveryType] ?? 0;
-    const total       = subtotal + shippingFee;
+    const shippingFee = 0;
+const total       = subtotal;
 
     const order = await Order.create({
       user: req.user.id,
