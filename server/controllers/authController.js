@@ -196,12 +196,19 @@ export const forgotPassword = async (req, res) => {
     user.resetTokenExpiry = resetExpiry;
     await user.save();
 
-    console.log(`[forgot-password] Token pour ${user.email} : ${resetToken}`);
+    // TODO: envoyer resetToken par EMAIL (ex: nodemailer, Resend, SendGrid...)
+    // Construire un lien du type: https://pieces-auto-1.onrender.com/reset-password?token=${resetToken}
+    // et l'envoyer à user.email. Ne JAMAIS renvoyer resetToken dans la réponse HTTP.
+    //
+    // En attendant d'avoir l'envoi d'email en place, ce log te permet de tester
+    // manuellement en dev — il ne doit JAMAIS être laissé actif en production
+    // (retire-le, ou conditionne-le à NODE_ENV !== "production").
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[forgot-password] Token pour ${user.email} : ${resetToken}`);
+    }
 
     return res.status(200).json({
-      message:    "Token de réinitialisation généré (mode test — pas d'email envoyé).",
-      resetToken,                          // ⚠ À supprimer en production
-      expiresAt:  resetExpiry.toISOString(),
+      message: "Si cet email existe, un lien de réinitialisation a été envoyé.",
     });
   } catch (error) {
     console.error("[forgotPassword]", error);

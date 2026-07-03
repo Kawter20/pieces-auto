@@ -10,8 +10,20 @@ import { User } from "./models/index.js";
 
 dotenv.config();
 
-const EMAIL    = "admin@pieces-auto.com"; // ← modifier si besoin
-const PASSWORD = "admin123";              // ← modifier si besoin
+// ⚠ Ne JAMAIS committer de vrais identifiants ici.
+// Passe-les en variables d'environnement au moment de l'exécution :
+//   ADMIN_EMAIL=toi@example.com ADMIN_PASSWORD='UnMotDePasseFort!42' node create-admin.js
+const EMAIL    = process.env.ADMIN_EMAIL;
+const PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!EMAIL || !PASSWORD) {
+  console.error("❌ Définis ADMIN_EMAIL et ADMIN_PASSWORD dans l'environnement avant de lancer ce script.");
+  process.exit(1);
+}
+if (PASSWORD.length < 10) {
+  console.error("❌ ADMIN_PASSWORD doit contenir au moins 10 caractères.");
+  process.exit(1);
+}
 
 const run = async () => {
   await mongoose.connect(process.env.MONGO_URI);

@@ -2,6 +2,8 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 import authRoutes                            from "./routes/authRoutes.js";
 import brandRoutes                           from "./routes/brandRoutes.js";
@@ -37,8 +39,30 @@ app.use(
   })
 );
 
+app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// ─── Rate limiting (protection brute-force / spam) ────────────────────────
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,                  // 10 tentatives max par IP sur cette fenêtre
+  message: { message: "Trop de tentatives. Réessayez dans 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300, // limite générale plus large pour le reste de l'API
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use("/api/", apiLimiter);
+app.use("/api/auth/login", authLimiter);
+app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/forgot-password", authLimiter);
 
 // Images statiques
 app.use("/uploads", express.static("uploads"));
