@@ -11,8 +11,6 @@ export const getImageUrl = (path) => {
   return `${SERVER_URL}${cleanPath}`;
 };
 
-console.log("BASE_URL =", BASE_URL);
-
 const getToken = () => localStorage.getItem("token");
 
 const buildHeaders = (withAuth = false) => {
