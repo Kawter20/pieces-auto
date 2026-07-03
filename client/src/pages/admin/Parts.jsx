@@ -262,10 +262,9 @@ useEffect(() => {
                   <span className="font-mono text-xs text-[var(--color-muted)]">
   {m.name}
   {m.yearStart && (
-    <span className="text-[10px] text-[var(--color-accent)]">
-      {" "}({m.yearStart}
-      {m.yearEnd ? ` - ${m.yearEnd}` : " →"})
-    </span>
+    <span className="text-[11px] text-[var(--color-text)]">
+  {" "}({m.yearStart})
+</span>
   )}
 </span>
                 </label>
