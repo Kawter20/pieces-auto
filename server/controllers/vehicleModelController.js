@@ -8,8 +8,8 @@ export const getModelsByBrand = async (req, res) => {
       return res.status(404).json({ message: "Marque introuvable." });
 
     const models = await VehicleModel.find({ brand: req.params.id })
-      .select("_id name")   // ← seulement id + nom
-      .sort({ name: 1 });
+  .select("_id name yearStart yearEnd")
+  .sort({ name: 1 });
 
     return res.status(200).json({
       brand: brand.name,
