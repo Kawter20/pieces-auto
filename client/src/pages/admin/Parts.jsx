@@ -251,7 +251,15 @@ const AdminParts = () => {
               {allModels.map((m) => (
                 <label key={m._id} className="flex items-center gap-1.5 cursor-pointer">
                   <input type="checkbox" checked={form.models.includes(m._id)} onChange={() => toggleModel(m._id)} className="accent-[var(--color-accent)]" />
-                  <span className="font-mono text-xs text-[var(--color-muted)]">{m.name}</span>
+                  <span className="font-mono text-xs text-[var(--color-muted)]">
+  {m.name}
+  {m.yearStart && (
+    <span className="text-[10px] text-[var(--color-border)]">
+      {" "}({m.yearStart}
+      {m.yearEnd ? ` - ${m.yearEnd}` : " →"})
+    </span>
+  )}
+</span>
                 </label>
               ))}
             </div>
