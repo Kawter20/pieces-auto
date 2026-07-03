@@ -118,7 +118,10 @@ export const createPart = async (req, res) => {
     if (!brandDoc)    return res.status(404).json({ message: "Marque introuvable." });
     if (!categoryDoc) return res.status(404).json({ message: "Catégorie introuvable." });
     const part = await Part.create({
-      reference:    reference?.trim(),
+      reference:
+  reference && reference.trim() !== ""
+    ? reference.trim()
+    : undefined,
       oemReference: oemReference?.trim() || undefined,
       position:     position || "",
       name:         name.trim(),
