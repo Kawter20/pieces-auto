@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose";
 
 const partSchema = new Schema({
-  reference:    { type: String, unique: true, sparse: true },
+  reference:    { type: String, unique: false, sparse: true },
   position:     { type: String, enum: ["", "avant_gauche", "avant_droite", "arriere_gauche", "arriere_droite"], default: "" },
   name:         { type: String, required: true },
   description:  { type: String },

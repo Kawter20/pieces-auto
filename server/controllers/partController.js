@@ -88,7 +88,7 @@ export const getParts = async (req, res) => {
     return res.status(500).json({ message: "Erreur serveur." });
   }
 };
-
+ 
 export const getPartById = async (req, res) => {
   try {
     const part = await Part.findById(req.params.id)
@@ -132,7 +132,7 @@ export const createPart = async (req, res) => {
       category,
     });
     await part.populate([
-      { path: "brand",    select: "name logo" },
+      { path: "brand",    select: "name logo"  },
       { path: "models",   select: "name yearStart yearEnd" },
       { path: "category", select: "name slug" },
     ]);
