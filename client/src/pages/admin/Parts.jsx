@@ -93,10 +93,18 @@ const AdminParts = () => {
   };
 
   // Charge les modèles quand la marque change
-  useEffect(() => {
-    if (!form.brand) { setAllModels([]); return; }
-    get(`/brands/${form.brand}/models`).then((d) => setAllModels(d.models || []));
-  }, [form.brand]); // eslint-disable-line
+  // Charge les modèles quand la marque change
+useEffect(() => {
+  if (!form.brand) {
+    setAllModels([]);
+    return;
+  }
+
+  get(`/brands/${form.brand}/models`).then((d) => {
+    console.log("MODELS =", d.models); // <-- ajoute cette ligne
+    setAllModels(d.models || []);
+  });
+}, [form.brand]); // eslint-disable-line
 
   useEffect(() => { loadMeta(); loadParts(1); }, []); // eslint-disable-line
   useEffect(() => { loadParts(page); }, [page]); // eslint-disable-line
